@@ -1,0 +1,4 @@
+define UI_SPACING_SMALL = 8
+define UI_SPACING_MEDIUM = 16
+define UI_SPACING_LARGE = 32
+define UI_PANEL_PADDING = (24, 20)

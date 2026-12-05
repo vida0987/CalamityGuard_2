@@ -1,0 +1,7 @@
+define UI_COLOR_BG = '#101820'
+define UI_COLOR_PANEL = '#1c2934'
+define UI_COLOR_ACCENT = '#66c1e0'
+define UI_COLOR_TEXT = '#f2f6f8'
+define UI_COLOR_MUTED = '#a8b5bd'
+define UI_COLOR_SUCCESS = '#77c66e'
+define UI_COLOR_WARNING = '#e2b86b'

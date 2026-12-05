@@ -12,7 +12,7 @@
 ##
 ## The _() surrounding the string marks it as eligible for translation.
 
-define config.name = _("CalamityGuard")
+define config.name = _("CalamityGuard 2")
 
 
 ## Determines if the title given above is shown on the main menu screen. Set
@@ -37,7 +37,7 @@ define gui.about = _p("""
 ## distribution. This must be ASCII-only, and must not contain spaces, colons,
 ## or semicolons.
 
-define build.name = "CalamityGuard"
+define build.name = "CalamityGuard_2"
 
 
 ## Sounds and music ############################################################
@@ -143,14 +143,14 @@ default preferences.afm_time = 15
 ## This generally should not be changed, and if it is, should always be a
 ## literal string, not an expression.
 
-define config.save_directory = "CalamityGuard-1786469519"
+define config.save_directory = "CalamityGuard_2"
 
 
 ## Icon ########################################################################
 ##
 ## The icon displayed on the taskbar or dock.
 
-define config.window_icon = "gui/window_icon.png"
+define config.window_icon = None
 
 
 ## Build configuration #########################################################
