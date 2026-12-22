@@ -1,5 +1,6 @@
 screen game_over():
     modal True
+    zorder 500
 
     frame:
         align (0.5, 0.5)
@@ -9,6 +10,11 @@ screen game_over():
 
         vbox:
             spacing 10
-            text "Game Over" style "ui_title_text"
-            textbutton "Return to Scenario Selection" action Jump("scenario_selection")
+            text "You have died" style "ui_title_text"
+            text get_death_reason_text() style "ui_body_text"
+            text "Death Count: [get_death_count()]" style "ui_muted_text"
+            textbutton "Respawn" action [
+                Hide("game_over"),
+                Jump("respawn_after_death"),
+            ]
             textbutton "Main Menu" action MainMenu(confirm=True)

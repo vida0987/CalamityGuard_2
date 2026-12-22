@@ -7,6 +7,40 @@ init -10 python:
             "entry_label": "opening_placeholder",
             "enabled": True,
             "version": 1,
+            "gameplay": {
+                "max_rounds": 30,
+                "initial_location": "opening_location",
+                "initial_hp": 100,
+                "initial_max_hp": 100,
+                "initial_stats": {
+                    "knowledge": 12,
+                    "strength": 8,
+                    "willpower": 10,
+                },
+                "initial_inventory": [
+                    {"id": "handkerchief", "quantity": 1},
+                    {"id": "ritual_coin", "quantity": 1},
+                ],
+                "temporary_store_variables": [
+                    "clue_found",
+                    "test_result",
+                    "drawn_card_names",
+                    "effect_summary",
+                    "location_data",
+                    "location_intro",
+                    "location_intro_pages",
+                    "action",
+                    "interaction_owner",
+                    "action_succeeded",
+                    "action_cancelled",
+                    "action_message",
+                    "pickup_item",
+                    "round_token",
+                    "event_data",
+                    "event_owns_interaction",
+                    "event_result_text",
+                ],
+            },
         }
     }
 

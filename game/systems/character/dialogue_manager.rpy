@@ -9,6 +9,7 @@ init -10 python:
         dialogue["id"] = dialogue_id
         dialogue.setdefault("speaker", None)
         dialogue.setdefault("text", "")
+        dialogue.setdefault("lines", [dialogue["text"]] if dialogue["text"] else [])
         dialogue.setdefault("choices", [])
         dialogue.setdefault("conditions", {})
         dialogue.setdefault("result", None)
@@ -17,6 +18,14 @@ init -10 python:
 
     def get_dialogue(dialogue_id):
         return DIALOGUE_REGISTRY.get(dialogue_id)
+
+    def get_dialogue_lines(dialogue_id):
+        dialogue = get_dialogue(dialogue_id)
+        if dialogue is None:
+            return ["Dialogue unavailable."]
+
+        lines = dialogue.get("lines") or ([dialogue["text"]] if dialogue.get("text") else [])
+        return lines or ["Dialogue unavailable."]
 
     def get_visible_dialogue_choices(dialogue_id):
         dialogue = get_dialogue(dialogue_id)

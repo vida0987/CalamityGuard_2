@@ -3,7 +3,12 @@ init -10 python:
         if current_scenario_id is None:
             return []
         state = ensure_scenario_state(current_scenario_id)
-        return state["collected_clues"]
+        clue_ids = list(state["collected_clues"])
+        if current_scenario_id == "opening":
+            for clue_id in CLUE_REGISTRY:
+                if has_permanent_progress("lore", clue_id) and clue_id not in clue_ids:
+                    clue_ids.append(clue_id)
+        return clue_ids
 
     def get_journal_entries():
         entries = []

@@ -44,5 +44,5 @@ screen main_menu():
         spacing 20
 
         text 'CalamityGuard 2' size 48 xalign 0.5
-        textbutton 'Start Project Foundation' action Jump("scenario_selection") xalign 0.5
+        textbutton 'Start Project Foundation' action Start("scenario_selection") xalign 0.5
         textbutton 'Quit' action Quit(confirm=True) xalign 0.5

@@ -1,4 +1,4 @@
-screen location_intro_screen(location_name, pages):
+screen location_intro_screen(location_name, pages, dismiss_on_continue=False):
     modal False
     zorder 200
 
@@ -27,7 +27,9 @@ screen location_intro_screen(location_name, pages):
                 spacing 12
 
                 textbutton "← Back":
-                    action SetVariable("location_intro_page", (page_index - 1) % page_count)
+                    id "location_intro_back"
+                    sensitive page_index > 0
+                    action SetVariable("location_intro_page", page_index - 1)
 
                 null width 1 xfill True
 
@@ -35,5 +37,13 @@ screen location_intro_screen(location_name, pages):
 
                 null width 1 xfill True
 
-                textbutton "Next →":
-                    action SetVariable("location_intro_page", (page_index + 1) % page_count)
+                if page_index + 1 < page_count:
+                    textbutton "Next →":
+                        action SetVariable("location_intro_page", page_index + 1)
+                elif dismiss_on_continue:
+                    textbutton "Continue →":
+                        id "location_intro_continue"
+                        action [Hide("location_intro_screen"), Return()]
+                else:
+                    textbutton "Close":
+                        action Hide("location_intro_screen")

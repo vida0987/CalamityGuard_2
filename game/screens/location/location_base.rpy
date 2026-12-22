@@ -18,9 +18,8 @@ screen location_screen():
                     textbutton destination_data["name"]:
                         xfill True
                         action [
-                            Function(enter_location, destination),
                             Hide("location_screen"),
-                            Call("show_location_intro", destination),
+                            Call("enter_location_flow", destination),
                         ]
     else:
         use ui_option_window("Map", Hide("location_screen"), width=520):

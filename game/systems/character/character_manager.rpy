@@ -14,16 +14,15 @@ init -10 python:
         character.setdefault("dialogue", None)
         character.setdefault("enabled", True)
         character.setdefault("state", {})
+        character.setdefault("interactions", [])
         character.setdefault("profile", {})
         character["profile"].setdefault("stats", {})
         character["profile"]["stats"].setdefault("strength", 0)
         character["profile"]["stats"].setdefault("knowledge", 0)
         character["profile"]["stats"].setdefault("willpower", 0)
         character["profile"].setdefault("vitals", {})
-        character["profile"]["vitals"].setdefault("health", 10)
-        character["profile"]["vitals"].setdefault("max_health", 10)
-        character["profile"]["vitals"].setdefault("willpower", 10)
-        character["profile"]["vitals"].setdefault("max_willpower", 10)
+        character["profile"]["vitals"].setdefault("hp", 10)
+        character["profile"]["vitals"].setdefault("max_hp", 10)
         character["profile"].setdefault("buffs", [])
         character["profile"].setdefault("debuffs", [])
         character["profile"].setdefault("items", [])
@@ -100,10 +99,33 @@ init -10 python:
         if profile is None:
             return None
 
-        stats = dict(profile["stats"])
+        if character_id == "player":
+            stats = get_all_stats()
+        else:
+            stats = dict(profile["stats"])
         for effect in profile["buffs"] + profile["debuffs"]:
             for stat_id, modifier in effect.get("stat_modifiers", {}).items():
                 stats[stat_id] = stats.get(stat_id, 0) + modifier
+        if character_id == "player":
+            for entry in profile["items"]:
+                item = get_item(entry.get("id"))
+                if item is None:
+                    continue
+                quantity = entry.get("quantity", 0)
+                if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
+                    continue
+                for item_effect in item["effects"]:
+                    if not isinstance(item_effect, dict):
+                        continue
+                    if item_effect.get("type") != "stat_bonus":
+                        continue
+                    stat_id = item_effect.get("stat")
+                    value = item_effect.get("value", 0)
+                    if stat_id not in PRIMARY_STAT_IDS:
+                        continue
+                    if not isinstance(value, int) or isinstance(value, bool):
+                        continue
+                    stats[stat_id] = stats.get(stat_id, 0) + (value * quantity)
         return stats
 
     def get_character_round_data(character_id):
@@ -123,21 +145,3 @@ init -10 python:
             "debuffs": profile["debuffs"],
             "items": profile["items"],
         }
-
-    def perform_stat_test(character_id, stat_id, difficulty):
-        stats = get_effective_character_stats(character_id)
-        if stats is None or stat_id not in stats:
-            return {"success": False, "stat": stat_id, "value": None, "difficulty": difficulty}
-
-        value = stats[stat_id]
-        result = {
-            "success": value >= difficulty,
-            "stat": stat_id,
-            "value": value,
-            "difficulty": difficulty,
-        }
-
-        if current_scenario_id is not None:
-            state = ensure_scenario_state(current_scenario_id)
-            state["temporary"]["last_test_result"] = result
-        return result

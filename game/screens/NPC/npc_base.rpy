@@ -1,6 +1,6 @@
 screen npc_base_screen():
     modal True
-    zorder 160
+    zorder 170
 
     frame:
         align (0.5, 0.5)
@@ -15,15 +15,16 @@ screen npc_base_screen():
                 xfill True
                 text "Characters" style "ui_title_text"
                 null width 1 xfill True
-                textbutton "×" action Hide("npc_base_screen")
+                textbutton "×" action Return(None)
 
             $ characters = get_available_characters()
 
             if characters:
                 for character in characters:
                     textbutton character["name"]:
-                        action Show("npc_dialogue_screen", character_id=character["id"])
+                        xfill True
+                        action Return(character["id"])
             else:
                 text "No characters here." style "ui_muted_text"
 
-            textbutton "Close" action Hide("npc_base_screen")
+            textbutton "Close" action Return(None)

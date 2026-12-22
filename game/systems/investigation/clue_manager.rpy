@@ -24,6 +24,8 @@ init -10 python:
         state = ensure_scenario_state(current_scenario_id)
         if clue_id not in state["collected_clues"]:
             state["collected_clues"].append(clue_id)
+            if current_scenario_id == "opening":
+                mark_permanent_progress("lore", clue_id)
             return True
         return False
 
@@ -31,4 +33,10 @@ init -10 python:
         if current_scenario_id is None:
             return False
         state = ensure_scenario_state(current_scenario_id)
-        return clue_id in state["collected_clues"]
+        return (
+            clue_id in state["collected_clues"]
+            or (
+                current_scenario_id == "opening"
+                and has_permanent_progress("lore", clue_id)
+            )
+        )

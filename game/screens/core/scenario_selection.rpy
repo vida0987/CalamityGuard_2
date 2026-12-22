@@ -26,6 +26,10 @@ screen scenario_selection():
                     text scenario["description"] size 18
                     text "Status: [status]" size 16
 
-                    textbutton "Start" action [Function(start_scenario, scenario["id"]), Jump("start_selected_scenario")]
+                    textbutton "Start" action [
+                        Function(start_scenario, scenario["id"]),
+                        Hide("scenario_selection"),
+                        Jump("start_selected_scenario"),
+                    ]
 
             textbutton 'Back to Main Menu' action MainMenu(confirm=True)
