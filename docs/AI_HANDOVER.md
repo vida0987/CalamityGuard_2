@@ -20,9 +20,9 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - The user previously said not to run tests and that they would test the game themselves. **Ask before running tests, lint, or a full manual playthrough.** Source inspection and non-test formatting checks have been used instead.
 - Make narrow changes that preserve the existing modular architecture. Do not rebuild unrelated systems.
-- The current story direction explicitly removes Spirit and ghost combat/movement. Do not reintroduce them unless the user changes that requirement.
+- There is no Spirit stat, and the female ghost does not move or fight. On 2026-12-23 the user asked for random monsters, combat and mental damage; these use HP and are separate from the ghost.
 - The user wants the successful escape to be a deliberate **“Chạy ra khỏi trường”** action at the gate after completing the ritual, not an automatic ending merely from entering the gate.
-- AI-generated images have not been created or embedded. The Story Bible contains prompts only. The `game/assets` directory was empty when inspected.
+- `game/assets/images/backgrounds/` holds nine placeholder backgrounds (drawn shapes marked "ẢNH TẠM"), not final art. The Story Bible (section 12) has the prompts for the real ones.
 
 ## 3. Game concept and current intended gameplay
 
@@ -30,16 +30,16 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 ### Current opening scenario
 
-1. Main wakes in the initial classroom with **100/100 HP**, stats Knowledge 12, Strength 8, Willpower 10, and **30 rounds**.
+1. Main wakes in the initial classroom with **5/5 HP**, stats Knowledge 5, Strength 4, Willpower 5, and **20 rounds**.
 2. Initial inventory: one handkerchief and one ritual coin. No ritual fragment, pen, Spirit item, or crucifix should be present.
 3. Main can recall that the coin was placed on a ritual paper, which disappeared and was torn into three fragments.
 4. Find the three fragments:
    - **Classroom B:** Willpower test; recall the draft and find the fragment behind the board.
    - **Library:** Knowledge test; find the fragment between misaligned books.
    - **Classroom A:** Strength test; pry open the stuck cabinet and get the fragment.
-5. Return to the initial classroom and use **“Ghép và hoàn thành nghi thức”** when holding the coin and all three fragments. This marks `opening_ritual_completed` in the scenario's temporary state. It does not finish the game or consume a round.
+5. Return to the initial classroom and use **“Ghép và hoàn thành nghi thức”** when holding the coin and all three fragments. This marks `opening_ritual_completed` in the scenario's temporary state. The player also chooses where to put the coin; only the end of the ink line is right, and a wrong guess costs 2 rounds in total. It does not finish the game.
 6. Travel to the gate:
-   - **Before** completing the ritual: the female ghost kills Main; death reason is `gate_before_ritual`, Death Count increases once, and the Game Over/Respawn flow begins.
+   - **Before** completing the ritual: an invisible barrier blocks the gate. It does not kill Main and costs no round.
    - **After** completing the ritual: entering the gate does not end the game automatically. The gate's conditional action **“Chạy ra khỏi trường”** appears. Choosing it plays the ending and ends the scenario.
 7. HP reaching zero or timer reaching zero also causes death. Respawn restores the scenario baseline, HP/stats/inventory/location/timer, and preserves Death Count. Permanent memories/lore/documents are managed separately and currently survive a respawn.
 
@@ -86,7 +86,7 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 ### Opening scenario content
 
-- `game/scenarios/opening/scenario_config.rpy`: The Last Bell configuration (30 rounds, start location, HP/stats/inventory, death reason copy).
+- `game/scenarios/opening/scenario_config.rpy`: The Last Bell configuration (20 rounds, start location, HP/stats/inventory).
 - `game/scenarios/opening/characters.rpy`: player character profile.
 - `game/scenarios/opening/scenario_data.rpy`: opening items, clues and other scenario data.
 - `game/scenarios/opening/locations.rpy`: seven locations and navigation/actions.
@@ -101,24 +101,24 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 `scenario_config.rpy` registers the opening scenario as version 3 and supplies the actual gameplay config. The opening configuration currently includes:
 
-- `max_rounds: 30`
+- `max_rounds: 20`
 - `initial_location: opening_location`
-- `initial_hp` / `initial_max_hp: 100`
-- stats: Knowledge 12, Strength 8, Willpower 10
+- `initial_hp` / `initial_max_hp: 5`
+- stats: Knowledge 5, Strength 4, Willpower 5
 - inventory: handkerchief x1, ritual coin x1
-- custom death text for `gate_before_ritual`
+- the library and Classroom B tests get +2 from clues (`bonuses` in `game/scenarios/opening/tests.rpy`)
 
 ### Location entry and escape
 
 - `enter_location_flow(location_id)` enters a location and presents its intro.
-- If the entered location is `opening_gate` and the ritual has not been completed, it calls `opening_gate_death`.
+- If the entered location is `opening_gate` and the ritual has not been completed, it calls `opening_gate_barrier`.
 - If the ritual is complete, the player remains at the gate. The gate location contains `opening_escape_school`; its `temporary_state` condition only makes it available when `opening_ritual_completed == True`.
 - The action handler `opening_action_escape_school` validates the flag, calls `opening_ending`, then the ending calls the reusable ending screen. Confirming it jumps to `end_selected_scenario`, which marks the scenario complete and returns to scenario selection.
 - Do not move the ending call back into `enter_location_flow`; that would bypass the requested explicit gate action.
 
 ### Death/respawn
 
-- `trigger_death()` is guarded against repeat processing while already dead and accepts `hp_depleted`, `time_expired`, and `gate_before_ritual`.
+- `trigger_death()` is guarded against repeat processing while already dead and accepts `hp_depleted` and `time_expired`.
 - `reset_gameplay_state()` resets scenario state, profiles, stats, inventory, interaction/UI state, test-card pool, and timer using the scenario baseline.
 - Death Count is intentionally not reset by respawn.
 - Opening migration in `opening.rpy` removes legacy inventory entries from old saves (old fragment IDs, Spirit tonic, crucifix, pen) and updates the captured initial inventory to remove them.
@@ -127,7 +127,20 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - `advance_round(round_token)` is the central round-advance path; duplicate token calls do not deduct another round.
 - Rendering/dialogue does not itself advance time.
-- Most location actions consume a round by default; ritual completion and escape are configured not to consume rounds.
+- Every location action consumes a round, including reading and completing the ritual. Moving between locations is free. The escape action jumps to the ending before its round is counted.
+
+### Prologue and test guide
+
+- The scenario's `entry_label` is `opening_prologue`; `respawn_label` is `opening_placeholder`, so dying does not replay the prologue. `persistent.opening_prologue_seen` unlocks the skip option.
+- `game/screens/gameplay/test_tutorial.rpy` is the test guide, also opened by HELP in the HUD. Its card odds are read from the live pool.
+- Narration is second person ("bạn") in a psychological-horror tone; the rules are in section 1 of the Story Bible.
+
+### Random hazards and combat
+
+- `game/systems/event/hazard_manager.rpy` holds the generic logic; `game/scenarios/opening/hazards.rpy` holds the monsters, hallucinations and harmful books.
+- `random_hazards` in `scenario_config.rpy` sets the interval (4-6 rounds), the pool, and when hazards stop.
+- `run_location_action` triggers a due hazard after the round is counted. The countdown and used hazards live in the scenario's temporary state, so respawn resets them.
+- Items with `is_weapon: True` (the guard club) block hits on a won Strength test. Items with a `heal` effect can be used from the inventory.
 
 ## 6. Worktree and change status (important)
 
@@ -144,7 +157,7 @@ Recent behavior added/changed during the current work sequence:
 
 - Opening scenario now uses three semantic fragment item IDs:
   `ritual_fragment_classroom_b`, `ritual_fragment_library`, `ritual_fragment_classroom_a`.
-- Ghost movement/combat and Spirit mechanics were removed from the scenario flow; the ghost exists narratively as the gate death consequence.
+- Ghost movement/combat and Spirit mechanics were removed from the scenario flow; the ghost is only known through documents; the gate has a barrier instead.
 - A new conditional escape action is registered and attached to the gate.
 - An ending screen now returns to scenario selection after the ending.
 - Test narration reports drawn card(s), score, difficulty, and margin.
@@ -153,10 +166,10 @@ Recent behavior added/changed during the current work sequence:
 
 1. **Duplicate opening scenario registration:** `game/systems/scenario/scenario_registry.rpy` contains an older placeholder `opening` config (version 1, “Opening Scenario”), while `game/scenarios/opening/scenario_config.rpy` registers The Last Bell (version 3). The latter currently replaces the former because of init priorities. This duplication is easy to break; consolidate or document a single source of truth in a separate, scoped change.
 2. **Tests are not verified:** `game/tests.rpy` contains an opening flow test and UI navigation tests; `game/scenarios/opening/tests.rpy` contains stat-test data. None of these were run during the latest work because the user asked to test manually themselves. Do not report them as passing.
-3. **Ending needs a user playthrough:** Verify the exact path: gather three fragments + coin → complete ritual in initial classroom → visit gate → see “Chạy ra khỏi trường” → choose it → ending → scenario selection. Also verify visiting gate before ritual still triggers death/respawn.
+3. **Ending needs a user playthrough:** Verify the exact path: gather three fragments + coin → complete ritual in initial classroom → visit gate → see “Chạy ra khỏi trường” → choose it → ending → scenario selection. Also verify visiting the gate before the ritual shows the barrier.
 4. **Save migration needs real save validation:** migration removes old inventory items and trims the initial inventory snapshot. Verify this against an older save if one is available; do not delete user saves.
 5. **Finite deck semantics are unsettled:** `draw_random_test_card()` uses weighted pool entries but does not consume them. Ask whether the pool is meant to be finite or replacement-based before altering it.
-6. **Visual assets are absent:** visual prompts in the Story Bible are not generated images. The project had zero files under `game/assets` when checked. Do not claim assets exist or were embedded.
+6. **Visual assets are placeholders:** replace the files in `game/assets/images/backgrounds/` with PNGs of the same name. `register_background` scales any size to cover the screen and shows black if a file is missing; `enter_location_flow` shows the picture named in the location's `background`. There are no character sprites.
 7. **Stale story text may remain:** the Story Bible has been updated for three fragments and the new gate flow, but scan for old four-fragment/Spirit/combat descriptions if narrative documentation is edited further.
 8. **Old runtime files exist:** repository root contains `errors.txt`, `log.txt`, and `traceback.txt`. They were not examined for this handover; inspect only if relevant to a reported runtime error.
 
@@ -177,7 +190,7 @@ Recent behavior added/changed during the current work sequence:
 - three-fragment ritual flow and death/respawn rules;
 - image prompts for each environment and a separate ghost sprite/composite reference.
 
-The document explicitly says image generation was unavailable in the prior environment and that prompts are not generated or embedded assets. Keep that status truthful unless real image files are created and added.
+Only the placeholder backgrounds exist. Do not describe them as final art, and do not claim sprites or other images exist until files are added.
 
 ## 10. Suggested safe first steps for the next AI
 

@@ -1,9 +1,22 @@
 init 0 python:
+    for background_name in (
+        "opening_classroom",
+        "opening_guard_room",
+        "opening_infirmary",
+        "opening_library",
+        "opening_classroom_a",
+        "opening_classroom_b",
+        "opening_school_gate",
+        "opening_prologue",
+        "opening_ending",
+    ):
+        register_background(background_name, background_name + "_bg.png")
+
     register_location("opening_location", {
         "name": "Phòng học ban đầu",
-        "description": "Phòng học trống nằm im dưới ánh hoàng hôn đỏ sẫm. Mặt bàn trước mặt sạch bụi thành một khoảng hình chữ nhật.",
-        "intro": "Bạn tỉnh dậy giữa những dãy bàn học xếp ngay ngắn. Ánh chiều ngoài cửa sổ đỏ sẫm như bị phủ một lớp bụi; kim đồng hồ đứng yên, còn bụi phấn lơ lửng trên mặt bảng. Mặt bàn gần cửa sổ trống không, chỉ còn một khoảng sạch hình chữ nhật. Chiếc ghế đối diện bị kéo lệch, nhưng bạn không nhớ ai đã ngồi ở đó.",
-        "background": None,
+        "description": "Lớp học nơi mọi chuyện bắt đầu. Chiếc ghế đối diện vẫn để trống.",
+        "intro": "Những dãy bàn xếp ngay ngắn, ngay ngắn quá mức. Kim đồng hồ đứng yên, nhưng nếu nín thở, bạn vẫn nghe tiếng tích tắc. Bụi phấn lơ lửng mà không rơi xuống. Trên chiếc bàn gần cửa sổ có một khoảng sạch hình chữ nhật. Ghế của Thanh kéo lệch ra, như thể nó vừa đứng dậy và sắp quay lại.",
+        "background": "opening_classroom",
         "actions": [
             "opening_examine_desk",
             "opening_remember_opening",
@@ -15,54 +28,54 @@ init 0 python:
 
     register_location("opening_guard", {
         "name": "Phòng bảo vệ",
-        "description": "Phòng bảo vệ cũ kỹ cạnh cổng trường, nơi cất dụng cụ và sổ trực.",
-        "intro": "Phòng bảo vệ nằm sát cổng. Lớp sơn trên cánh cửa gỗ bong thành từng mảng; bên trong, chiếc bàn trực phủ bụi, một cốc nước đã cạn đặt cạnh những tờ báo cũ. Tủ dụng cụ khép hờ, để lộ vài cán gậy gỗ xếp lộn xộn. Mùi gỗ ẩm và giấy cũ đọng trong căn phòng lâu hơn mức bình thường.",
-        "background": None,
-        "actions": ["opening_pickup_guard_club", "opening_strength_training", "opening_read_guard_log"],
+        "description": "Phòng trực cạnh cổng trường. Có dụng cụ, có sổ trực, không có người trực.",
+        "intro": "Phòng bảo vệ nằm sát cổng. Cốc nước trên bàn đã cạn, để lại một vòng ố đậm. Những tờ báo cũ đều dừng ở cùng một ngày. Tủ dụng cụ khép hờ, vài cán gậy gỗ thò ra như những ngón tay. Chiếc ghế trực quay lưng về phía cửa sổ. Ai đó đã không muốn nhìn ra sân.",
+        "background": "opening_guard_room",
+        "actions": ["opening_pickup_guard_club", "opening_pickup_crowbar", "opening_read_guard_log"],
         "navigation": ["opening_location", "opening_gate", "opening_library"],
     })
 
     register_location("opening_infirmary", {
         "name": "Phòng y tế",
-        "description": "Phòng y tế vẫn còn thuốc và hồ sơ. Thi thể nữ y tá nằm cạnh dấu vết của một nghi thức.",
-        "intro": "Mùi thuốc sát trùng nhạt dần dưới mùi kim loại tanh. Rèm trắng quanh giường bệnh đã ngả màu; một ngăn tủ mở toang, lọ thuốc nằm lăn dưới sàn. Ở cuối phòng là thi thể nữ y tá. Những nét vẽ và giấy rách gần đó gợi lại một nghi thức, nhưng không đủ để giải thích ai đã chuẩn bị nó hay vì sao.",
-        "background": None,
+        "description": "Mùi thuốc sát trùng, và một mùi khác nằm dưới nó.",
+        "intro": "Mùi thuốc sát trùng không át nổi mùi tanh bên dưới. Rèm trắng quanh giường khẽ phồng lên rồi xẹp xuống, đều đặn, như đang thở. Lọ thuốc lăn dưới sàn. Cuối phòng là thi thể nữ y tá, nằm giữa những nét vẽ dở dang. Bạn có cảm giác mình vừa làm gián đoạn một việc gì đó.",
+        "background": "opening_infirmary",
         "actions": ["opening_pickup_medicine", "opening_examine_nurse_body", "opening_read_nurse_records"],
         "navigation": ["opening_location", "opening_classroom_a", "opening_classroom_b"],
     })
 
     register_location("opening_library", {
         "name": "Thư viện",
-        "description": "Những giá sách cũ lưu truyện đô thị, nhật ký học sinh và tài liệu trò chơi triệu hồi.",
-        "intro": "Thư viện chìm trong thứ ánh sáng vàng xám lọt qua những ô kính cao. Các hàng kệ vẫn đứng thẳng, chỉ có vài quyển sách bị kéo lệch khỏi hàng. Mùi giấy khô và bụi phấn thoảng trong không khí. Trên chiếc bàn đọc gần cửa sổ có một cuốn nhật ký gập trang; phía cuối phòng, một ngăn sách dường như bị xếp sai thứ tự.",
-        "background": None,
+        "description": "Nơi Thanh tìm thấy tờ giấy.",
+        "intro": "Thư viện chìm trong thứ ánh sáng vàng xám. Tiếng bước chân của bạn vang lại chậm mất nửa nhịp. Các hàng kệ đứng thẳng, chỉ vài cuốn sách nhô ra, như vừa có người lướt tay qua. Trên bàn đọc có một cuốn nhật ký gập trang. Thanh đã đứng ở đâu đó trong này, và có thứ gì đó đã để nó tìm thấy tờ giấy.",
+        "background": "opening_library",
         "actions": ["opening_read_urban_legend", "opening_read_student_diary", "opening_read_ritual_guide", "opening_find_fragment_2"],
         "navigation": ["opening_location", "opening_guard", "opening_classroom_a"],
     })
 
     register_location("opening_classroom_a", {
         "name": "Phòng học A",
-        "description": "Phòng học A còn những dấu vết rời rạc của học sinh từng sử dụng nơi này.",
-        "intro": "Những dãy bàn trong phòng học A phủ một lớp bụi mỏng. Cửa sổ đóng kín nhưng tấm rèm vẫn khẽ lay, như có luồng gió lọt qua khe tường. Trên bảng còn những dòng phấn đã bị lau vội. Một chiếc hộc tủ sát cuối lớp cong lệch khỏi khung, nhưng cánh tủ không chịu mở.",
-        "background": None,
+        "description": "Một lớp học bình thường, trừ chiếc tủ ở cuối phòng.",
+        "intro": "Cửa sổ đóng kín, vậy mà tấm rèm vẫn lay. Trên bảng, những dòng phấn đã bị lau vội, chỉ còn đọc được chữ 'xin'. Một chiếc hộc tủ ở cuối lớp cong vênh khỏi khung, như bị đẩy từ bên trong. Tất cả bàn ghế trong phòng đều hơi xoay về phía nó.",
+        "background": "opening_classroom_a",
         "actions": ["opening_break_fragment_3"],
         "navigation": ["opening_location", "opening_library", "opening_infirmary", "opening_classroom_b"],
     })
 
     register_location("opening_classroom_b", {
         "name": "Phòng học B",
-        "description": "Phòng học B có một góc khuất khiến Main nhớ lại những giây phút nghi thức thất bại.",
-        "intro": "Phòng học B nằm ở cuối hành lang, xa những lớp còn lại. Ánh hoàng hôn chỉ chạm tới nửa căn phòng; góc phía sau bảng chìm trong bóng tối. Trên sàn có một vệt bụi bị quét thành đường cong, nhưng bạn không biết đó là dấu chân hay chỉ là thứ gì bị kéo lê.",
-        "background": None,
+        "description": "Lớp học cuối hành lang. Bạn không muốn đứng quay lưng về phía tấm bảng.",
+        "intro": "Phòng học B nằm cuối hành lang, xa những lớp còn lại. Hoàng hôn chỉ chạm tới nửa căn phòng rồi dừng, như không dám đi tiếp. Góc sau tấm bảng tối hơn mức nó nên tối. Trên sàn có một vệt bụi bị quét thành đường cong. Vệt bụi đi vào góc đó, và không đi ra.",
+        "background": "opening_classroom_b",
         "actions": ["opening_recover_fragment_1"],
         "navigation": ["opening_location", "opening_infirmary", "opening_classroom_a", "opening_gate"],
     })
 
     register_location("opening_gate", {
         "name": "Cổng trường",
-        "description": "Cổng trường là lối thoát duy nhất. Sau khi hoàn thành nghi thức, hãy chọn action Chạy ra khỏi trường.",
-        "intro": "Sân trường mở ra trước mặt, nhưng bầu trời đỏ sẫm khiến mọi thứ trông xa lạ. Cánh cổng sắt cao phủ những vệt gỉ. Phía bên kia không có con đường hay ánh đèn nào bạn nhận ra—chỉ là một khoảng tối phẳng lặng.",
-        "background": None,
+        "description": "Lối ra duy nhất mà bạn biết.",
+        "intro": "Sân trường mở ra dưới bầu trời đỏ. Bạn không có bóng. Cánh cổng sắt đứng ở cuối sân, phủ những vệt gỉ chảy dài. Phía bên kia đáng lẽ phải có đường, có đèn, có người. Chỉ có một khoảng tối phẳng lặng, và cảm giác rằng khoảng tối đó cũng đang nhìn vào đây.",
+        "background": "opening_school_gate",
         "actions": ["opening_escape_school"],
         "navigation": ["opening_location", "opening_guard", "opening_classroom_b"],
     })

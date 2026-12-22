@@ -7,9 +7,11 @@
 **Thể loại:** Psychological Horror, Mystery, Exploration, Survival, Roguelike.  
 **Hình thức:** Visual Novel có khám phá địa điểm, action, kiểm tra chỉ số và encounter.
 
-Nhân vật chính (Main) là học sinh trung học, có tình cảm với một nữ sinh. Cô tìm thấy hướng dẫn về một trò chơi triệu hồi ma trong thư viện và rủ Main thực hiện. Nghi thức thất bại, khiến Main mắc kẹt trong một không gian kỳ lạ bên trong trường.
+Nhân vật chính (Main) là học sinh trung học. Thanh, cô bạn thuở nhỏ mê chuyện huyền bí, tìm thấy một tờ giấy nghi thức đáng ngờ trong thư viện và kéo Main ở lại lớp sau giờ tan học để thử. Main thấy chuyện này hơi ngớ ngẩn nhưng rảnh nên đồng ý. Nghi thức thất bại, khiến Main mắc kẹt trong một không gian kỳ lạ bên trong trường.
 
-Main tỉnh lại trong phòng học trống dưới ánh hoàng hôn đỏ sẫm. Cậu không nhớ rõ những gì xảy ra trước đó. Tờ giấy nghi thức từng nằm trên bàn đã biến mất và bị xé thành ba mảnh, bị cuốn tới Phòng học B, Thư viện và Phòng học A. Cậu phải tìm đủ ba mảnh, dùng đồng xu hoàn thành nghi thức tại phòng đầu tiên rồi chạy ra cổng để thoát. Nếu ra cổng trước khi hoàn thành nghi thức, nữ sinh ma giết cậu và vòng lặp bắt đầu lại.
+Main tỉnh lại trong phòng học trống dưới ánh hoàng hôn đỏ sẫm. Cậu không nhớ rõ những gì xảy ra trước đó. Tờ giấy nghi thức từng nằm trên bàn đã biến mất và bị xé thành ba mảnh, bị cuốn tới Phòng học B, Thư viện và Phòng học A. Cậu phải tìm đủ ba mảnh, dùng đồng xu hoàn thành nghi thức tại phòng đầu tiên rồi chạy ra cổng để thoát. Nếu ra cổng trước khi hoàn thành nghi thức, một màn chắn vô hình giữ cậu lại trong trường.
+
+**Giọng kể:** ngôi thứ hai ("bạn"), kinh dị tâm lý. Câu ngắn, tả chi tiết cụ thể, rồi để một chi tiết sai lệch nhỏ ở cuối. Không giải thích, không dùng từ cảm thán, không nói thẳng "đáng sợ". Nỗi sợ đến từ việc Main không còn tin được trí nhớ và giác quan của mình. Lời thoại của Thanh suồng sã, xưng "tao/mày". Câu văn đang dùng nằm trong code; phần mô tả action ở mục 4 chỉ ghi ý chính.
 
 Mỗi lần khám phá cần có nhịp kể tự nhiên, có không khí nhưng tiết chế. Không biến mọi vật dụng thành manh mối và không giải thích trước kết luận mà người chơi có thể tự rút ra.
 
@@ -18,16 +20,19 @@ Mỗi lần khám phá cần có nhịp kể tự nhiên, có không khí nhưng
 ### Trước khi game bắt đầu
 1. Một nữ sinh từng học tại trường chết vì bạo lực học đường. Về sau, học sinh truyền tai nhau câu chuyện về một nữ sinh ma xuất hiện lúc chiều muộn.
 2. Nữ y tá chuẩn bị một nghi thức. Dấu vết về bà liên quan đến tờ giấy, đồng xu và các tài liệu, nhưng động cơ cuối cùng chưa được xác nhận.
-3. Cô bạn nữ tìm thấy hướng dẫn về trò triệu hồi ma trong thư viện và rủ Main thử.
-4. Main và cô bạn thực hiện nghi thức nhưng không hoàn tất đúng cách.
+3. Thanh tìm thấy tờ giấy nghi thức trong thư viện và kéo Main ở lại lớp sau giờ học để thử.
+4. Thanh đặt đồng xu vào **giữa** tờ giấy, Main giữ tay lên trên. Nghi thức không hoàn tất đúng cách. Thanh nhìn vào một điểm sau vai Main, nói "Đừng quay lại", rồi đèn tắt.
 5. Tờ giấy nghi thức duy nhất biến mất khỏi bàn rồi bị xé thành ba mảnh. Một mảnh bị cuốn tới Phòng học B, một tới Thư viện và một tới Phòng học A. Đồng xu vẫn trong túi Main.
+
+### Đoạn mở đầu và hướng dẫn bài test
+Đoạn mở đầu (`opening_prologue`) chạy khi bắt đầu scenario và có thể bỏ qua từ lần thứ hai. Trước khi Main giữ đồng xu, game hiện màn hướng dẫn bài test; sau đó là một Willpower test độ khó 5 có giải thích kết quả. Kết quả chỉ đổi lời kể, không ảnh hưởng HP hay số round. Respawn không chiếu lại đoạn này. Màn hướng dẫn mở lại được bằng nút HELP.
 
 ### Mở đầu và các vòng chơi
 1. Main tỉnh dậy trong phòng học ban đầu, chỉ nhớ rời rạc ánh đèn, tiếng giấy và đồng xu lạnh.
-2. Cậu khám phá trường trong giới hạn 30 round, tìm ba mảnh giấy và thu thập thông tin.
+2. Cậu khám phá trường trong giới hạn 20 round, tìm ba mảnh giấy và thu thập thông tin.
 3. Ở Phòng học B, Main dùng Willpower để nhớ lại luồng gió và tìm mảnh giấy; ở Thư viện, cậu dùng Knowledge để tìm mảnh; ở Phòng học A, cậu dùng Strength phá chiếc tủ để lấy mảnh cuối.
 4. Main trở về phòng học ban đầu, ghép ba mảnh và đặt đồng xu để hoàn thành nghi thức.
-5. Chỉ sau khi hoàn thành nghi thức, Main mới có thể chạy qua cổng và thoát. Đi tới cổng sớm sẽ khiến nữ sinh ma giết cậu.
+5. Chỉ sau khi hoàn thành nghi thức, Main mới có thể chạy qua cổng và thoát. Đi tới cổng sớm, cậu chỉ gặp một màn chắn không thể vượt qua.
 6. Nếu Main chết vì HP hoặc hết thời gian, run được reset. Death Count được giữ lại; không có chỉ số Spirit.
 
 ### Kết thúc
@@ -37,21 +42,21 @@ Main ghép ba mảnh, đặt đồng xu tại vị trí kết thúc và hoàn th
 
 ### Main
 - Học sinh trung học, có tình cảm với một nữ sinh.
-- Tham gia nghi thức theo lời rủ của cô bạn.
+- Tham gia nghi thức theo lời rủ của Thanh.
 - Không nhớ toàn bộ sự kiện sau khi tỉnh lại.
 - Khôi phục ký ức bằng Willpower; ký ức phải hé lộ từng phần.
-- Ba chỉ số khám phá: Physical/Strength, Intelligence/Knowledge, Willpower. HP là chỉ số sinh tồn; không sử dụng Spirit.
+- Ba chỉ số khám phá: Physical/Strength, Intelligence/Knowledge, Willpower. HP là chỉ số sinh tồn, chịu cả sát thương vật lý lẫn tinh thần; không sử dụng Spirit.
 
-### Cô bạn nữ
-- Người tìm thấy hướng dẫn trong thư viện và rủ Main thử nghi thức.
-- Được phát triển qua ký ức, không cần xuất hiện trực tiếp sớm.
-- Tên, hoàn cảnh và diễn biến sau khi nghi thức thất bại chưa được xác nhận.
+### Thanh
+- Bạn thuở nhỏ của Main, mê những thứ huyền bí. Tìm thấy tờ giấy trong thư viện và rủ Main thử nghi thức.
+- Xuất hiện trong đoạn mở đầu, sau đó chỉ còn qua ký ức và ảo giác.
+- Số phận sau khi nghi thức thất bại chưa được xác nhận. Ở ending, Main ra khỏi trường một mình và suýt không nhớ ra tên Thanh.
 
 ### Nữ sinh ma
 - Linh hồn của một nữ sinh từng chết vì bạo lực học đường.
 - Là thực thể nguy hiểm trong trường; không phải nữ y tá.
-- Xuất hiện ở cổng trường nếu Main đến trước khi hoàn thành nghi thức.
-- Cô giết Main tại cổng, khiến Death Count tăng và kích hoạt respawn. Không có encounter di chuyển, chiến đấu hoặc bỏ chạy.
+- Không xuất hiện trực tiếp trong bản hiện tại; chỉ được biết qua sổ trực, truyện đô thị và nhật ký.
+- Không tham gia chiến đấu. Quái vật ở mục 7.1 là những thực thể khác, không phải cô.
 
 ### Nữ y tá
 - Đã chuẩn bị nghi thức và có liên hệ với giấy, đồng xu, tài liệu.
@@ -65,7 +70,7 @@ Main ghép ba mảnh, đặt đồng xu tại vị trí kết thúc và hoàn th
 
 ## 4. Bảy địa điểm và kịch bản action
 
-Đường đi giữa các phòng được chọn qua **MAP**. Mỗi lần vào phòng, intro location được trình bày trước. Nếu nữ sinh ma đang ở đó, encounter khóa MAP, Inventory và action khám phá cho đến khi được giải quyết.
+Đường đi giữa các phòng được chọn qua **MAP**. Mỗi lần vào phòng, intro location được trình bày trước.
 
 ### 4.1. Phòng học ban đầu
 
@@ -96,9 +101,9 @@ Main kiểm tra túi áo và ngăn bàn. Cậu nhận ra khăn tay, vài món đ
 Main mở tủ. Một lớp bụi gỗ bay lên; giữa dụng cụ xếp lệch có một cây gậy vẫn chắc tay.  
 **Kết quả:** Nhận Gậy phòng thân; vật phẩm cho +1 Strength khi còn trong inventory.
 
-**Action — Tập thử sức với vật nặng (Strength):**  
-Main chống chân xuống sàn, dồn sức nâng hộp dụng cụ khỏi lối đi. Thành công cho thấy cậu có thể dùng sức với vật cản; thất bại khiến chiếc hộp chỉ rung lên, kim loại va xuống sàn khô khốc.  
-**Kết quả:** Thành công tăng Strength trong run; thất bại cho phép thử lại ở lần tương tác sau.
+**Action — Lấy xà beng (không cần test):**  
+Main kéo chiếc hộp dụng cụ khỏi lối đi. Dưới lớp giẻ dính dầu là một thanh xà beng, nặng và lạnh.  
+**Kết quả:** Nhận Xà beng; vật phẩm cho +2 Strength khi còn trong inventory.
 
 **Action — Đọc sổ trực (không cần test):**  
 Main phủi bụi và mở những trang cuối. Các dòng thường ngày ghi giờ tan học, phòng đã khóa và tiếng động phải kiểm tra lại. Một ghi chú nhắc nữ sinh xuất hiện sau khi trời tối; dòng dưới khuyên học sinh rời trường trước hoàng hôn. Không có tên người viết hay lời giải thích.  
@@ -166,18 +171,18 @@ Main nhắm mắt và lần theo luồng gió trong ký ức. Khi thành công, 
 
 ### 4.7. Cổng trường
 
-**Visual Reference:** Prompt background 12.8; composite ma nữ 12.10 chỉ xuất hiện nếu Main đến đây trước khi hoàn thành nghi thức.
+**Visual Reference:** Prompt background 12.8. Không có ma nữ ở đây.
 
 **Không khí:** Sân trường mở ra dưới bầu trời đỏ sẫm. Cổng sắt phủ gỉ. Phía bên kia không có con đường hay ánh đèn Main nhận ra, chỉ là một khoảng tối phẳng lặng.
 
-**Nếu nghi thức chưa hoàn tất:** Nữ sinh ma chắn lối. Main bị giết; Death Count tăng đúng một lần và được đưa tới màn hình respawn. Không có lựa chọn chiến đấu hoặc bỏ chạy.
+**Nếu nghi thức chưa hoàn tất:** Một màn chắn vô hình, lạnh và cứng chặn trước cổng. Main không chết và không mất round, nhưng không ra được. Đồng xu lạnh buốt gợi ý rằng có việc còn dang dở.
 
 **Nếu nghi thức đã hoàn tất:** Action **Chạy ra khỏi trường** xuất hiện. Chọn action này để chạy qua cổng và bắt đầu ending.
 
 ### 4.8. Trở về phòng học ban đầu
 
 **Action — Ghép và hoàn thành nghi thức (không cần test):**  
-Khi có đủ ba mảnh và đồng xu, Main trở lại chiếc bàn, ghép các mép rách thành tờ giấy ban đầu rồi đặt đồng xu vào đúng vị trí đã nhớ. Ánh đỏ ngoài cửa sổ dịu xuống và cổng trường hiện ra rõ hơn.  
+Khi có đủ ba mảnh và đồng xu, Main trở lại chiếc bàn, ghép các mép rách thành tờ giấy ban đầu rồi chọn nơi đặt đồng xu: giữa tờ giấy, điểm bắt đầu hoặc điểm kết thúc của nét mực. Ký ức nói đồng xu từng nằm ở giữa, nhưng đó là lần nghi thức thất bại; ghi chú trong hồ sơ y tá chỉ ra đáp án đúng là điểm kết thúc. Chọn sai tốn tổng cộng 2 round và được chọn lại. Khi đúng, ánh đỏ dịu xuống và màn chắn trước cổng tan đi.  
 **Kết quả:** Đánh dấu nghi thức hoàn tất. Main phải tự đi tới cổng để chạy thoát.
 
 ## 5. Ba mảnh nghi thức và đồng xu
@@ -193,23 +198,52 @@ Chỉ có **một** nghi thức và **một** tờ giấy ban đầu; tờ giấ
 
 ## 6. Chỉ số và kiểm tra
 
+Chỉ số ban đầu: Knowledge 5, Strength 4, Willpower 5, HP 5. Các con số được giữ nhỏ để mỗi buff +1 đều có giá trị.
+
 - **Physical / Strength:** phá chiếc tủ ở Phòng học A và các hành động cần sức.
 - **Intelligence / Knowledge:** phân tích tài liệu và vị trí sách để tìm mảnh 2.
 - **Willpower:** khôi phục ký ức ở phòng học B và đối mặt áp lực tâm lý.
 
 Không bắt buộc test cho mọi tương tác. Kiểm tra phải thay đổi phương pháp khám phá hoặc tạo rủi ro có ý nghĩa.
+Manh mối làm bài test dễ hơn, nhưng không bắt buộc:
+
+| Test | Độ khó | Chuẩn bị |
+|---|---|---|
+| Mảnh Thư viện (Knowledge 5) | 6 | Đọc tài liệu nghi thức: +2 |
+| Mảnh Phòng học B (Willpower 5) | 6 | Nhớ lại nghi thức: +2 |
+| Mảnh Phòng học A (Strength 4) | 5 | Gậy phòng thân: +1; Xà beng: +2 |
+
 Sau mỗi lần rút bài, hiển thị lá đã rút, tổng điểm so với độ khó và kết quả: thành công vượt bao nhiêu điểm hoặc thất bại thiếu bao nhiêu điểm. Lá thành công/thất bại tự động phải được ghi rõ nếu kết quả lá bài ghi đè điểm số.
 
-## 7. Nữ sinh ma tại cổng
+## 7. Màn chắn tại cổng
 
-Nữ sinh ma không di chuyển giữa các địa điểm và không có cơ chế chiến đấu hoặc chạy trốn. Nếu Main đến cổng trước khi hoàn thành nghi thức, cô xuất hiện chắn lối và giết cậu. Nếu nghi thức đã hoàn thành, Main có thể chạy qua cổng để thoát.
+Trước khi nghi thức hoàn thành, một màn chắn vô hình giữ Main trong trường. Đến cổng không gây chết và không tốn round. Hoàn thành nghi thức làm màn chắn tan đi, và Main có thể chạy qua cổng để thoát. Nữ sinh ma không xuất hiện ở đây.
+
+### 7.1. Sự cố ngẫu nhiên
+
+Cứ 4-6 round có một sự cố gây hại xảy ra sau khi Main làm xong một action, ở bất kỳ phòng nào. Sự cố không lặp lại cho tới khi hết danh sách, và dừng hẳn khi nghi thức hoàn thành.
+
+| Quái vật | Độ khó (Strength) | Sát thương vật lý |
+|---|---|---|
+| Bóng học sinh | 4 | 1 |
+| Hình nhân bụi phấn | 5 | 1 |
+| Thứ trong tủ | 6 | 1 |
+
+- **Đánh trả:** Strength test, lặp lại cho tới khi thắng, bỏ chạy hoặc chết. Không có Gậy phòng thân thì lần nào cũng trúng đòn, kể cả khi thắng. Có gậy thì chỉ trúng đòn khi test thất bại. Xà beng tăng Strength nhưng không đỡ được đòn.
+- **Bỏ chạy:** không mất HP, mất 1 round.
+
+**Ảo giác** (giọng Thanh, tên viết trên tường, chuông tan học): Willpower test độ khó 6, thất bại mất 1 HP vì sát thương tinh thần.
+
+**Sách gây hại:** đọc truyện đô thị (độ khó 5), nhật ký học sinh (6) và tài liệu nghi thức (5) luôn cho manh mối, sau đó phải qua một Willpower test để tránh mất 1 HP vì sát thương tinh thần.
+
+**Thuốc hồi phục:** dùng từ Inventory, hồi 1 HP mỗi liều, không tốn round.
 
 ## 8. Thời gian, cái chết và vòng lặp
 
-- Mỗi run có tối đa 30 round; một round tương đương khoảng hai phút, tổng cộng một giờ.
-- Action gameplay tiêu tốn round theo cấu hình; không giảm thời gian chỉ vì lời thoại hoặc render màn hình.
+- Mỗi run có tối đa 20 round; một round tương đương khoảng ba phút, tổng cộng một giờ.
+- Mọi action đều tốn 1 round, kể cả đọc tài liệu và hoàn thành nghi thức. Di chuyển qua MAP, lời thoại và mở giao diện không tốn round.
 - HP hoặc số round còn lại về 0 đều làm Main chết. Không có chỉ số Spirit.
-- Đi tới cổng trước khi hoàn tất nghi thức cũng làm Main chết.
+- Đi tới cổng trước khi hoàn tất nghi thức không làm Main chết; màn chắn chỉ giữ cậu lại.
 - Khi chết, Death Count tăng một lần. Respawn ở phòng học ban đầu, khôi phục HP/stats/inventory và trạng thái gameplay ban đầu, đồng thời reset thời gian về mức tối đa.
 - Permanent progression không bị reset khi respawn: ký ức đã phục hồi, lore và tài liệu đã biết. Manh mối permanent tiếp tục xuất hiện trong Journal.
 - Inventory run được reset theo cấu hình ban đầu; các mảnh giấy vật lý phải được tìm lại.
@@ -217,7 +251,7 @@ Nữ sinh ma không di chuyển giữa các địa điểm và không có cơ ch
 ## 9. Mystery và nhịp hé lộ
 
 1. **Phòng học ban đầu:** Main biết mình tỉnh dậy sau một sự việc chưa nhớ rõ; đồng xu còn trong túi nhưng tờ giấy đã biến mất.
-2. **Cổng:** nếu đến quá sớm, nữ sinh ma xuất hiện như mối nguy trực tiếp; không giải thích nguồn gốc ở đây.
+2. **Cổng:** nếu đến quá sớm, màn chắn cho biết không thể rời trường bằng cách thông thường; không giải thích nguồn gốc ở đây.
 3. **Thư viện và phòng bảo vệ:** truyền thuyết cùng sổ trực cung cấp các lời kể về bóng nữ sinh.
 4. **Nhật ký học sinh:** gợi liên hệ với bạo lực học đường, nhưng không nêu đầy đủ tên hoặc toàn bộ sự việc.
 5. **Phòng học A/B và Thư viện:** người chơi dùng ba kiểu khám phá khác nhau cho ba mảnh giấy: Knowledge, Strength, Willpower.
@@ -233,16 +267,15 @@ Sau phần kết, màn hình ending xác nhận người chơi đã thoát khỏ
 
 ## 11. Những chi tiết chưa được xác nhận
 
-- Tên, tính cách đầy đủ và số phận của cô bạn nữ.
+- Số phận của Thanh.
 - Danh tính và động cơ cuối cùng của nữ y tá.
 - Danh tính của người phụ nữ thuộc Cục Quản lý Hiện tượng Siêu nhiên.
-- Cách sử dụng thuốc hồi phục từ Inventory. Scenario hiện chỉ hỗ trợ nhặt/lưu vật phẩm; không bổ sung consumable-use system trong lần cập nhật này.
 
 ## 12. Visual Reference — prompt sản xuất
 
 ### 12.1. Art direction dùng chung
 
-Áp dụng đoạn chỉ dẫn này cho cả bảy background: **16:9 widescreen, anime visual novel background, hand-painted cinematic environment, psychological horror and mystery, empty abandoned school during the recurring red-orange sunset, restrained supernatural unease, warm sunset light sharply contrasted with cool deep shadows, wide readable composition with clear foreground/midground/background, detailed but uncluttered, consistent architecture and color grading across the set, no characters, no people, no silhouettes, no ghosts, no readable text, no labels, no watermark, no UI, no borders.**
+Áp dụng đoạn chỉ dẫn này cho bảy background địa điểm (12.2–12.8); hai cảnh 12.12 và 12.13 có ánh sáng riêng: **16:9 widescreen, anime visual novel background, hand-painted cinematic environment, psychological horror and mystery, empty abandoned school during the recurring red-orange sunset, restrained supernatural unease, warm sunset light sharply contrasted with cool deep shadows, wide readable composition with clear foreground/midground/background, detailed but uncluttered, consistent architecture and color grading across the set, no characters, no people, no silhouettes, no ghosts, no readable text, no labels, no watermark, no UI, no borders.**
 
 Không thêm vật phẩm cốt truyện chưa được xác nhận. Tránh chữ giả trên sách, bảng, hồ sơ và nhãn thuốc. Background chỉ mô tả môi trường ở trạng thái không có ma nữ.
 
@@ -250,19 +283,19 @@ Không thêm vật phẩm cốt truyện chưa được xác nhận. Tránh ch�
 
 **Asset dự kiến:** `opening_classroom_bg.png`  
 **Prompt:**  
-`16:9 widescreen anime visual novel background, wide view from the entrance of an empty old Japanese high-school classroom, orderly rows of wooden student desks, one chair pulled slightly out near the window, one desk with a clean rectangular dust-free area where a sheet of paper used to rest, chalkboard with faint erased chalk dust, a stopped wall clock, large windows showing an unnatural deep red-orange sunset. Keep the desks and board readable, leave uncluttered space in the lower foreground for VN text. Psychological horror through stillness and long cool shadows, warm sunset versus blue-gray interior shade, restrained and atmospheric. No paper fragment, no people, no silhouettes, no ghost, no readable writing, no extra props, no text, no watermark, no UI.`
+`16:9 widescreen anime visual novel background, wide view from the entrance of an empty old Japanese high-school classroom, orderly rows of wooden student desks, one chair pulled slightly out near the window, one desk with a clean rectangular dust-free area where a sheet of paper used to rest, chalkboard with faint chalk dust, a stopped wall clock, large windows showing an unnatural deep red-orange sunset. Keep the desks and board readable, leave uncluttered space in the lower foreground for VN text. Psychological horror through stillness and long cool shadows, warm sunset versus blue-gray interior shade, restrained and atmospheric. No paper fragment, no people, no silhouettes, no ghost, no readable writing, no extra props, no text, no watermark, no UI.`
 
 ### 12.3. Background — Phòng bảo vệ
 
 **Asset dự kiến:** `opening_guard_room_bg.png`  
 **Prompt:**  
-`16:9 widescreen anime visual novel background, wide interior view of a small school security guard room beside the main gate, worn wooden door with peeling paint, dusty duty desk with a plain empty cup and a few old unreadable newspapers, partly open tool cabinet with several wooden staffs visible inside, quiet neglected room. Red-orange sunset enters from a small window while cool deep shadows gather under the desk and cabinet. Psychological horror mystery, hand-painted background consistent with the same empty school environment, clear spatial layout. No guard, no people, no silhouettes, no ghost, no readable text, no unconfirmed weapons or equipment, no watermark, no UI.`
+`16:9 widescreen anime visual novel background, wide interior view of a small school security guard room beside the main gate, worn wooden door with peeling paint, dusty duty desk with a plain empty cup and a few old unreadable newspapers, partly open tool cabinet with several wooden staffs visible inside, a metal toolbox in the corner, the duty chair turned with its back to the window, quiet neglected room. Red-orange sunset enters from a small window while cool deep shadows gather under the desk and cabinet. Psychological horror mystery, hand-painted background consistent with the same empty school environment, clear spatial layout. No guard, no people, no silhouettes, no ghost, no readable text, no unconfirmed weapons or equipment, no watermark, no UI.`
 
 ### 12.4. Background — Phòng y tế
 
 **Asset dự kiến:** `opening_infirmary_bg.png`  
 **Prompt:**  
-`16:9 widescreen anime visual novel background, wide view inside an empty school infirmary, a few curtained examination beds, one cloth-covered examination table, one open medicine cabinet, a small number of plain medicine bottles on the floor, a cold metal tray and scattered torn papers near the far bed, faint incomplete ritual-like marks on the floor without legible symbols. Red-orange sunset through the window contrasts with sterile blue-gray shadows. Psychological horror, subdued, no gore, organized readable composition with a clear far end of the room for encounter staging. Absolutely no body, no nurse, no people, no silhouettes, no ghost, no readable labels or text, no extra medical equipment, no watermark, no UI.`
+`16:9 widescreen anime visual novel background, wide view inside an empty school infirmary, a few curtained examination beds, one cloth-covered examination table, one open medicine cabinet, a small number of plain medicine bottles on the floor, a cold metal tray and scattered torn papers near the far bed, the far bed fully hidden behind a closed white curtain, faint incomplete ritual-like marks on the floor without legible symbols. Red-orange sunset through the window contrasts with sterile blue-gray shadows. Psychological horror, subdued, no gore, organized readable composition with a clear far end of the room for encounter staging. Absolutely no body, no nurse, no people, no silhouettes, no ghost, no readable labels or text, no extra medical equipment, no watermark, no UI.`
 
 ### 12.5. Background — Thư viện
 
@@ -274,7 +307,7 @@ Không thêm vật phẩm cốt truyện chưa được xác nhận. Tránh ch�
 
 **Asset dự kiến:** `opening_classroom_a_bg.png`  
 **Prompt:**  
-`16:9 widescreen anime visual novel background, wide view of a second empty high-school classroom, dusty rows of desks, chalkboard with faint hurriedly erased marks but no legible writing, closed windows and a curtain slightly lifted as if by a weak draft, one warped stuck desk drawer at the far end of the room. Red-orange sunset light cuts across the floor; cool shadow defines the far corner and drawer without obscuring them. Psychological horror, restrained and quiet, same architectural style and color grading as the other school backgrounds. No people, no silhouettes, no ghost, no visible ritual fragment, no extra clues, no text, no watermark, no UI.`
+`16:9 widescreen anime visual novel background, wide view of a second empty high-school classroom, dusty rows of desks, chalkboard with faint hurriedly erased marks but no legible writing, closed windows and a curtain slightly lifted as if by a weak draft, one warped jammed wooden locker at the far end of the room, bulging as if pushed from inside, every desk and chair subtly angled toward it. Red-orange sunset light cuts across the floor; cool shadow defines the far corner and locker without obscuring them. Psychological horror, restrained and quiet, same architectural style and color grading as the other school backgrounds. No people, no silhouettes, no ghost, no visible ritual fragment, no extra clues, no text, no watermark, no UI.`
 
 ### 12.7. Background — Phòng học B
 
@@ -296,6 +329,8 @@ Không thêm vật phẩm cốt truyện chưa được xác nhận. Tránh ch�
 
 ### 12.10. Composite reference — ma nữ tại cổng
 
+> **Hiện không dùng:** cổng trường giờ có màn chắn, ma nữ không xuất hiện ở đây. Giữ prompt để tham khảo.
+
 Composite này chỉ là hướng dẫn bố trí layer sau khi có background và sprite riêng. Dùng `opening_ghost_sprite.png` riêng trên nền cổng; không vẽ ma nữ cố định vào background. Trong game, cô chỉ xuất hiện ở cổng nếu Main đến trước khi hoàn thành nghi thức.
 
 **Cổng trường, Main đến quá sớm (asset dự kiến: `opening_gate_ghost_composite.png`):**  
@@ -303,8 +338,21 @@ Composite này chỉ là hướng dẫn bố trí layer sau khi có background v
 
 ### 12.11. Quy tắc quản lý asset
 
-- Tên asset ở trên là tên đích dự kiến, chưa có file tương ứng.
-- Background là layer riêng, không chứa ma nữ. Sprite ma là PNG alpha độc lập; chỉ dùng composite tại cổng khi Main đến trước khi hoàn thành nghi thức.
+- Chín background nằm trong `game/assets/images/backgrounds/`. Hiện tất cả là **ảnh tạm** (có chữ "ẢNH TẠM" ở góc); thay bằng cách ghi đè file PNG cùng tên. Sprite và composite chưa có file.
+- Khung thoại che khoảng 1/4 phía dưới, HUD che góc trên bên trái: không đặt chi tiết quan trọng ở đó. Ảnh khác tỷ lệ 16:9 sẽ bị cắt bớt mép.
+- Background là layer riêng, không chứa ma nữ. Sprite ma là PNG alpha độc lập; hiện chưa dùng ở địa điểm nào.
 - Không sử dụng sprite hoặc composite ma nữ ở các địa điểm khác.
 - Giữ tỷ lệ 16:9 cho background; giữ nguyên thiết kế sprite sau khi được duyệt. Không tự đổi tóc, đồng phục, bảng màu, tỷ lệ cơ thể hoặc mức độ siêu nhiên giữa các lần tạo.
 - Khi có công cụ tạo ảnh, tạo từng background riêng theo prompt, kiểm tra không có chữ/nhân vật ngoài ý muốn, sau đó mới tạo sprite và ghép layer. Không đánh dấu asset là chính thức trước khi người dùng duyệt thiết kế ma nữ.
+
+### 12.12. Background — Đoạn mở đầu
+
+**Asset:** `opening_prologue_bg.png`. Dùng cùng góc nhìn và bố cục với 12.2 để người chơi nhận ra căn phòng khi tỉnh dậy.
+**Prompt:**
+`16:9 widescreen anime visual novel background, the same empty old Japanese high-school classroom and the same camera angle as opening_classroom_bg.png, on an ordinary late afternoon after class, soft golden sunlight through large windows, orderly wooden desks, two chairs pulled up to one desk near the window, on that desk an aged yellow sheet of paper with a single long winding ink line and one old coin in the middle, chalkboard, working wall clock. Calm, warm, almost nostalgic, with only a faint sense that something is off. Leave uncluttered space in the lower foreground. No people, no silhouettes, no ghost, no readable text, no watermark, no UI.`
+
+### 12.13. Background — Kết thúc
+
+**Asset:** `opening_ending_bg.png`
+**Prompt:**
+`16:9 widescreen anime visual novel background, view from the street just outside an old school gate on an ordinary night, a quiet road with warm street lamps in the foreground, the rusted iron gate standing open, the school building completely dark behind it with every window black. Natural deep-blue night sky, no red light. Relief mixed with lingering unease, hand-painted, same school architecture as the companion locations. Leave clear space at one side for a character sprite. No people, no silhouettes, no ghost, no readable text, no watermark, no UI.`

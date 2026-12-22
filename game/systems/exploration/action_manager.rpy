@@ -129,9 +129,16 @@ init -10 python:
         stat_type = test["type"]
         player_effective_stats = get_effective_character_stats("player")
         stat_value = player_effective_stats.get(stat_type) if player_effective_stats else None
+        active_bonuses = get_active_test_bonuses(test)
+        has_missing_bonus = len(active_bonuses) < len(test.get("bonuses", []))
         return {
             "stat_name": stat_names.get(stat_type, stat_type),
             "stat_value": stat_value,
+            "bonus_text": "".join(
+                " %+d (%s)" % (bonus["value"], bonus["label"])
+                for bonus in active_bonuses
+            ),
+            "hint": test.get("hint", "") if has_missing_bonus else "",
             "difficulty": test["difficulty"],
         }
 
@@ -142,6 +149,7 @@ label run_location_action(action_id):
 
     $ interaction_owner = begin_interaction("action:" + action_id)
     $ set_interaction_step(action_id)
+    $ begin_hazard_timer()
     $ action_succeeded = True
     $ action_cancelled = False
 
@@ -195,6 +203,9 @@ label run_location_action(action_id):
 
     if action_succeeded and not is_dead():
         $ complete_location_action(action_id)
+
+    if interaction_owner and not action_cancelled and is_hazard_due():
+        call run_random_hazard from _call_run_random_hazard_1
 
     if interaction_owner and not is_dead():
         $ complete_active_interaction()

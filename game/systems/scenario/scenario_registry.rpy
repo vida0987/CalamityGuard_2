@@ -8,14 +8,14 @@ init -10 python:
             "enabled": True,
             "version": 1,
             "gameplay": {
-                "max_rounds": 30,
+                "max_rounds": 20,
                 "initial_location": "opening_location",
-                "initial_hp": 100,
-                "initial_max_hp": 100,
+                "initial_hp": 5,
+                "initial_max_hp": 5,
                 "initial_stats": {
-                    "knowledge": 12,
-                    "strength": 8,
-                    "willpower": 10,
+                    "knowledge": 5,
+                    "strength": 4,
+                    "willpower": 5,
                 },
                 "initial_inventory": [
                     {"id": "handkerchief", "quantity": 1},

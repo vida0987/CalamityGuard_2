@@ -30,4 +30,5 @@ label respawn_after_death:
     $ scenario = get_scenario(current_scenario_id)
     if scenario is None:
         jump scenario_selection
-    jump expression scenario["entry_label"]
+    # Respawning may skip a prologue that only belongs at the start of the scenario.
+    jump expression scenario.get("respawn_label", scenario["entry_label"])

@@ -59,10 +59,21 @@ screen item_detail_screen(item_id):
                                 $ stat_name = effect["stat"].title()
                                 $ bonus_value = effect["value"]
                                 text "- [stat_name] +[bonus_value]" style "ui_body_text"
+                            elif effect.get("type") == "heal":
+                                $ heal_value = effect["value"]
+                                text "- Hồi [heal_value] HP" style "ui_body_text"
                             else:
                                 text "- " + str(effect) style "ui_body_text"
                     else:
                         text "- No passive effects" style "ui_muted_text"
+
+            if get_item_heal_value(item_id):
+                textbutton "Dùng":
+                    sensitive can_use_item(item_id)
+                    action [
+                        Function(use_item, item_id),
+                        If(quantity <= 1, Hide("item_detail_screen")),
+                    ]
 
             textbutton "Close" action Hide("item_detail_screen")
     else:

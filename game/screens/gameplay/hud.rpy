@@ -13,12 +13,22 @@ screen gameplay_hud():
 
             textbutton "MAP":
                 yalign 0.5
+                sensitive active_interaction is None
                 action Show("location_screen")
 
             textbutton "ACTIONS":
                 yalign 0.5
+                sensitive active_interaction is None
                 action ToggleScreen("action_menu")
 
             textbutton "INVENTORY":
                 yalign 0.5
                 action Show("inventory_screen")
+
+            textbutton "JOURNAL":
+                yalign 0.5
+                action Show("journal_screen")
+
+            textbutton "HELP":
+                yalign 0.5
+                action Show("test_tutorial_screen", close_action=Hide("test_tutorial_screen"))

@@ -2,22 +2,33 @@ init -5 python:
     OPENING_SCENARIO_CONFIG = {
         "id": "opening",
         "name": "The Last Bell",
-        "description": "Khám phá trường học trong 30 round, tìm ba mảnh giấy và hoàn thành nghi thức để thoát.",
-        "entry_label": "opening_placeholder",
+        "description": "Thanh rủ bạn ở lại trường sau giờ học để thử một nghi thức. Bạn tỉnh dậy một mình. Hoàng hôn vẫn chưa tắt.",
+        "entry_label": "opening_prologue",
+        "respawn_label": "opening_placeholder",
         "enabled": True,
-        "version": 3,
+        "version": 6,
         "gameplay": {
-            "max_rounds": 30,
-            "death_reason_texts": {
-                "gate_before_ritual": "Bạn chạy ra cổng trước khi hoàn thành nghi thức. Nữ sinh ma đã bắt được bạn.",
+            "max_rounds": 20,
+            "random_hazards": {
+                # A harmful event happens every 4-6 rounds until the ritual is done.
+                "interval": (4, 6),
+                "pool": [
+                    "opening_shadow_student",
+                    "opening_chalk_figure",
+                    "opening_locker_crawler",
+                    "opening_hallucination_voice",
+                    "opening_hallucination_board",
+                    "opening_hallucination_bell",
+                ],
+                "disabled_when": {"temporary_state": {"opening_ritual_completed": True}},
             },
             "initial_location": "opening_location",
-            "initial_hp": 100,
-            "initial_max_hp": 100,
+            "initial_hp": 5,
+            "initial_max_hp": 5,
             "initial_stats": {
-                "knowledge": 12,
-                "strength": 8,
-                "willpower": 10,
+                "knowledge": 5,
+                "strength": 4,
+                "willpower": 5,
             },
             "initial_inventory": [
                 {"id": "handkerchief", "quantity": 1},

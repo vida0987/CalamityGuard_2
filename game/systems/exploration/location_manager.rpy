@@ -19,6 +19,32 @@ init -10 python:
         LOCATION_REGISTRY[location_id] = location
         return True
 
+    def register_background(name, filename):
+        # Any image size works: it is scaled to cover the screen. A missing file shows black.
+        path = "assets/images/backgrounds/" + filename
+        if renpy.loadable(path):
+            picture = Transform(
+                path,
+                xysize=(config.screen_width, config.screen_height),
+                fit="cover",
+                align=(0.5, 0.5),
+            )
+        else:
+            picture = Solid("#000000")
+        renpy.image("bg " + name, picture)
+
+    def show_location_background(location_id):
+        # Returns True only when the picture changed, so callers can skip the transition.
+        location = get_location(location_id)
+        name = location["background"] if location else None
+        if name is None:
+            return False
+        if renpy.get_attributes("bg") == (name,):
+            return False
+        renpy.scene()
+        renpy.show("bg " + name)
+        return True
+
     def get_location(location_id):
         return LOCATION_REGISTRY.get(location_id)
 

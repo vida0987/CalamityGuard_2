@@ -10,7 +10,7 @@ screen game_over():
 
         vbox:
             spacing 10
-            text "You have died" style "ui_title_text"
+            text "Bạn đã chết" style "ui_title_text"
             text get_death_reason_text() style "ui_body_text"
             text "Death Count: [get_death_count()]" style "ui_muted_text"
             textbutton "Respawn" action [

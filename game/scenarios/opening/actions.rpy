@@ -27,16 +27,17 @@ init 0 python:
         "type": "pickup",
         "description": "Nhặt gậy gỗ trong phòng bảo vệ.",
         "target_id": "guard_club",
-        "before_text": "Bạn mở ngăn tủ. Mùi bụi gỗ khô bốc lên; giữa những cán dụng cụ xếp lộn xộn, một cây gậy vẫn còn chắc tay.",
+        "before_text": "Bạn mở ngăn tủ. Giữa những cán dụng cụ gãy, chỉ còn một cây gậy nguyên vẹn. Nó được dựng ngay ngắn, như để dành cho người tiếp theo.",
         "result_text": "Bạn nhận được Gậy phòng thân.",
         "repeatable": False,
     })
-    register_action("opening_strength_training", {
-        "name": "Tập thử sức với vật nặng",
-        "type": "custom",
-        "description": "Một bài kiểm tra thể chất có thể tăng khả năng phá hộc tủ.",
-        "handler_label": "opening_action_strength_training",
-        "test_id": "opening_strength_training_test",
+    register_action("opening_pickup_crowbar", {
+        "name": "Lấy xà beng",
+        "type": "pickup",
+        "description": "Lấy thanh xà beng trong phòng bảo vệ.",
+        "target_id": "crowbar",
+        "before_text": "Bạn kéo chiếc hộp dụng cụ ra khỏi góc phòng. Dưới lớp giẻ dính dầu là một thanh xà beng. Lớp giẻ quấn rất kỹ, như người ta quấn một vết thương.",
+        "result_text": "Bạn nhận được Xà beng.",
         "repeatable": False,
     })
     register_action("opening_read_guard_log", {
@@ -53,7 +54,7 @@ init 0 python:
         "description": "Thuốc có thể hồi phục HP.",
         "target_id": "healing_medicine",
         "quantity": 2,
-        "before_text": "Bạn kéo ngăn tủ y tế ra. Một vài lọ thuốc còn nguyên niêm phong, nằm cạnh khay kim loại lạnh ngắt.",
+        "before_text": "Ngăn tủ y tế mở ra không một tiếng động. Hai lọ thuốc còn nguyên niêm phong đứng cạnh nhau. Mọi lọ khác đều đã cạn, dù bụi trên nắp chưa ai chạm tới.",
         "result_text": "Bạn nhận được 2 liều thuốc hồi phục.",
         "repeatable": False,
     })
@@ -78,6 +79,7 @@ init 0 python:
         "type": "custom",
         "description": "Tìm hiểu truyền thuyết về nữ sinh ma.",
         "handler_label": "opening_action_read_urban_legend",
+        "risk_text": "Có thể gây sát thương tinh thần",
         "conditions": {"not_permanent_progress": ["lore", "student_urban_legend"]},
         "repeatable": False,
     })
@@ -86,6 +88,7 @@ init 0 python:
         "type": "custom",
         "description": "Đọc ghi chép liên quan đến vụ bạo lực học đường.",
         "handler_label": "opening_action_read_student_diary",
+        "risk_text": "Có thể gây sát thương tinh thần",
         "conditions": {"not_permanent_progress": ["lore", "school_bullying_record"]},
         "repeatable": False,
     })
@@ -94,6 +97,7 @@ init 0 python:
         "type": "custom",
         "description": "Tìm hướng dẫn cho trò chơi triệu hồi ma.",
         "handler_label": "opening_action_read_ritual_guide",
+        "risk_text": "Có thể gây sát thương tinh thần",
         "conditions": {"not_permanent_progress": ["lore", "ritual_instruction"]},
         "repeatable": False,
     })
@@ -135,7 +139,6 @@ init 0 python:
             ],
         },
         "repeatable": False,
-        "consumes_round": False,
     })
     register_action("opening_escape_school", {
         "name": "Chạy ra khỏi trường",
@@ -146,6 +149,5 @@ init 0 python:
             "temporary_state": {"opening_ritual_completed": True},
         },
         "repeatable": False,
-        "consumes_round": False,
     })
 

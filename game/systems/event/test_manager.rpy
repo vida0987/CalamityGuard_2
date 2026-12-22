@@ -28,9 +28,14 @@ init -10 python:
         }
         stat_name = stat_names.get(result["stat_type"], result["stat_type"])
         modifier = result["total_modifier"]
-        score_text = "%s %d %+d = %d / độ khó %d" % (
+        bonus_text = "".join(
+            " %+d (%s)" % (bonus["value"], bonus["label"])
+            for bonus in result["clue_bonuses"]
+        )
+        score_text = "%s %d%s %+d (lá bài) = %d / độ khó %d" % (
             stat_name,
             result["stat_value"],
+            bonus_text,
             modifier,
             result["final_score"],
             result["difficulty"],
@@ -70,6 +75,13 @@ init -10 python:
 
     def get_stat_test(test_id):
         return STAT_TEST_REGISTRY.get(test_id)
+
+    def get_active_test_bonuses(test):
+        # Each bonus is {"value": int, "label": str, "conditions": {...}}.
+        return [
+            bonus for bonus in test.get("bonuses", [])
+            if event_conditions_met(bonus.get("conditions", {}))
+        ]
 
     def run_stat_test(test_id):
         test = get_stat_test(test_id)
@@ -268,7 +280,9 @@ init -10 python:
                     break
                 pending_card_ids.append(additional_card_id)
 
-        final_score = stat_value + total_modifier
+        clue_bonuses = get_active_test_bonuses(test)
+        clue_bonus_total = sum(bonus["value"] for bonus in clue_bonuses)
+        final_score = stat_value + clue_bonus_total + total_modifier
         margin = final_score - test["difficulty"]
         if auto_failure:
             success = False
@@ -292,6 +306,7 @@ init -10 python:
             "status": status,
             "stat_type": stat_type,
             "stat_value": stat_value,
+            "clue_bonuses": clue_bonuses,
             "difficulty": test["difficulty"],
             "drawn_cards": drawn_cards,
             "applied_effects": applied_effects,

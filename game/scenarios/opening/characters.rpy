@@ -4,8 +4,8 @@ init 0 python:
         "description": "Học sinh mắc kẹt trong vòng lặp.",
         "type": "player",
         "profile": {
-            "stats": {"knowledge": 12, "strength": 8, "willpower": 10},
-            "vitals": {"hp": 100, "max_hp": 100},
+            "stats": {"knowledge": 5, "strength": 4, "willpower": 5},
+            "vitals": {"hp": 5, "max_hp": 5},
             "buffs": [],
             "debuffs": [],
             "items": [

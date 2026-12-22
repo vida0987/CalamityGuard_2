@@ -2,6 +2,7 @@ init -10 python:
     def start_scenario(scenario_id):
         global current_scenario_id
         global current_location_id
+        global permanent_progress
 
         if not scenario_exists(scenario_id):
             return False
@@ -9,13 +10,23 @@ init -10 python:
             return False
 
         is_new_scenario_state = scenario_id not in scenario_states
+        is_replay = is_scenario_completed(scenario_id)
         ensure_scenario_state(scenario_id)
         current_scenario_id = scenario_id
         current_location_id = None
         initialize_scenario_profiles(scenario_id)
         if capture_initial_state(scenario_id) is None:
             return False
-        if is_new_scenario_state:
+        if is_replay:
+            # Replaying a finished scenario starts a fresh run; only death_count is kept.
+            permanent_progress = {
+                "memories": [],
+                "lore": [],
+                "documents": [],
+            }
+            if not reset_gameplay_state():
+                return False
+        elif is_new_scenario_state:
             initial_state = get_initial_state(scenario_id)
             player_stats["hp"] = initial_state["initial_hp"]
             player_stats["max_hp"] = initial_state["initial_max_hp"]

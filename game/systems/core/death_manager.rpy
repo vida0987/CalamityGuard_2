@@ -23,7 +23,7 @@ init -10 python:
 
         if is_dead() or current_scenario_id is None:
             return False
-        if reason not in ("hp_depleted", "time_expired", "gate_before_ritual"):
+        if reason not in ("hp_depleted", "time_expired"):
             return False
 
         death_state = {
@@ -41,7 +41,7 @@ init -10 python:
         if reason in scenario_texts:
             return scenario_texts[reason]
         if reason == "hp_depleted":
-            return "HP của bạn đã cạn."
+            return "Bạn nằm xuống. Chỉ một lát thôi, bạn tự nhủ. Ở đâu đó, chuông lại reo."
         if reason == "time_expired":
-            return "Bạn đã hết thời gian."
+            return "Hoàng hôn tắt. Trong bóng tối, có ai đó ngồi xuống chiếc ghế đối diện."
         return ""

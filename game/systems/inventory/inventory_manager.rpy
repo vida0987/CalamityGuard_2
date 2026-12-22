@@ -90,3 +90,23 @@ init -10 python:
             if entry["id"] == item_id:
                 return dict(entry)
         return None
+
+    def get_item_heal_value(item_id):
+        item = get_item(item_id)
+        if item is None:
+            return 0
+        return sum(effect["value"] for effect in item["effects"] if effect.get("type") == "heal")
+
+    def can_use_item(item_id):
+        return (
+            get_item_heal_value(item_id) > 0
+            and has_item(item_id)
+            and not is_dead()
+            and get_hp() < get_max_hp()
+        )
+
+    def use_item(item_id):
+        if not can_use_item(item_id) or not remove_item(item_id):
+            return False
+        change_hp(get_item_heal_value(item_id))
+        return True

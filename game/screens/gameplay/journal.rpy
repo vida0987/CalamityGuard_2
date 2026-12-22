@@ -1,6 +1,7 @@
 screen journal_screen():
+    tag option_window
     modal True
-    zorder 160
+    zorder 220
 
     frame:
         align (0.5, 0.5)
@@ -24,6 +25,9 @@ screen journal_screen():
                     ysize 300
                     mousewheel True
                     scrollbars "vertical"
+                    vscrollbar_xsize 8
+                    vscrollbar_base_bar Solid("#101820")
+                    vscrollbar_thumb Solid("#5a7384")
 
                     vbox:
                         spacing 10

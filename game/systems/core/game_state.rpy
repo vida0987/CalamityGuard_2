@@ -12,18 +12,18 @@ default death_state = {
 }
 default time_state = {
     "scenario_id": None,
-    "max_rounds": 30,
-    "remaining_rounds": 30,
+    "max_rounds": 20,
+    "remaining_rounds": 20,
     "round_index": 0,
     "last_round_token": None,
 }
 default scenario_initial_states = {}
 default player_stats = {
-    "hp": 100,
-    "max_hp": 100,
-    "knowledge": 12,
-    "strength": 8,
-    "willpower": 10,
+    "hp": 5,
+    "max_hp": 5,
+    "knowledge": 5,
+    "strength": 4,
+    "willpower": 5,
 }
 default permanent_progress = {
     "memories": [],

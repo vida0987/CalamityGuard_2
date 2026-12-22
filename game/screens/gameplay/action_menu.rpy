@@ -17,7 +17,11 @@ screen action_menu():
                             Hide("action_menu"),
                             Call("run_location_action", action_data["id"]),
                         ]
+                    if action_data.get("risk_text"):
+                        text action_data["risk_text"] style "ui_muted_text" size 13
                     if test_requirement:
-                        text "[test_requirement['stat_name']] [test_requirement['stat_value']]  |  Difficulty [test_requirement['difficulty']]" style "ui_muted_text" size 13
+                        text "[test_requirement['stat_name']] [test_requirement['stat_value']][test_requirement['bonus_text']]  |  Độ khó [test_requirement['difficulty']]" style "ui_muted_text" size 13
+                        if test_requirement["hint"]:
+                            text test_requirement["hint"] style "ui_muted_text" size 13
         else:
             text "No actions available in this location." style "ui_muted_text"
