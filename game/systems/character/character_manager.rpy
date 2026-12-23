@@ -94,7 +94,7 @@ init -10 python:
         profiles = state.get("temporary", {}).get("character_profiles", {})
         return profiles.get(character_id, character["profile"])
 
-    def get_effective_character_stats(character_id):
+    def get_effective_character_stats(character_id, include_items=True):
         profile = get_character_profile(character_id)
         if profile is None:
             return None
@@ -106,7 +106,7 @@ init -10 python:
         for effect in profile["buffs"] + profile["debuffs"]:
             for stat_id, modifier in effect.get("stat_modifiers", {}).items():
                 stats[stat_id] = stats.get(stat_id, 0) + modifier
-        if character_id == "player":
+        if character_id == "player" and include_items:
             for entry in profile["items"]:
                 item = get_item(entry.get("id"))
                 if item is None:

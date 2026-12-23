@@ -25,7 +25,7 @@ Mỗi lần khám phá cần có nhịp kể tự nhiên, có không khí nhưng
 5. Tờ giấy nghi thức duy nhất biến mất khỏi bàn rồi bị xé thành ba mảnh. Một mảnh bị cuốn tới Phòng học B, một tới Thư viện và một tới Phòng học A. Đồng xu vẫn trong túi Main.
 
 ### Đoạn mở đầu và hướng dẫn bài test
-Đoạn mở đầu (`opening_prologue`) chạy khi bắt đầu scenario và có thể bỏ qua từ lần thứ hai. Trước khi Main giữ đồng xu, game hiện màn hướng dẫn bài test; sau đó là một Willpower test độ khó 5 có giải thích kết quả. Kết quả chỉ đổi lời kể, không ảnh hưởng HP hay số round. Respawn không chiếu lại đoạn này. Màn hướng dẫn mở lại được bằng nút HELP.
+Đoạn mở đầu (`opening_prologue`) chạy khi bắt đầu scenario và có thể bỏ qua từ lần thứ hai. Trước khi Main giữ đồng xu, game hiện màn hướng dẫn bài test; sau đó là một Willpower test độ khó 5 có giải thích kết quả. Kết quả chỉ đổi lời kể, không ảnh hưởng HP hay số round. Respawn không chiếu lại đoạn này. Màn hướng dẫn có hai trang (bài test; thời gian, sự kiện và đánh quái), mở lại được bằng nút HELP.
 
 ### Mở đầu và các vòng chơi
 1. Main tỉnh dậy trong phòng học ban đầu, chỉ nhớ rời rạc ánh đèn, tiếng giấy và đồng xu lạnh.
@@ -217,22 +217,41 @@ Sau mỗi lần rút bài, hiển thị lá đã rút, tổng điểm so với �
 
 ## 7. Màn chắn tại cổng
 
-Trước khi nghi thức hoàn thành, một màn chắn vô hình giữ Main trong trường. Đến cổng không gây chết và không tốn round. Hoàn thành nghi thức làm màn chắn tan đi, và Main có thể chạy qua cổng để thoát. Nữ sinh ma không xuất hiện ở đây.
+Trước khi nghi thức hoàn thành, một màn chắn vô hình giữ Main trong trường. Đến cổng tốn 1 round như mọi lần di chuyển, nhưng màn chắn không gây chết. Hoàn thành nghi thức làm màn chắn tan đi, và Main có thể chạy qua cổng để thoát. Nữ sinh ma không xuất hiện ở đây.
 
-### 7.1. Sự cố ngẫu nhiên
+### 7.1. Sự kiện ngẫu nhiên
 
-Cứ 4-6 round có một sự cố gây hại xảy ra sau khi Main làm xong một action, ở bất kỳ phòng nào. Sự cố không lặp lại cho tới khi hết danh sách, và dừng hẳn khi nghi thức hoàn thành.
+Cứ 5 round có một sự kiện gây hại, xảy ra ngay sau action hoặc lần di chuyển của Main, tại phòng Main đang đứng. Sự kiện hiện trong một cửa sổ nhỏ: tiêu đề, ảnh, mô tả, nút chọn. Trong mỗi phòng, sự kiện không lặp lại cho tới khi hết danh sách. Sự kiện dừng hẳn khi nghi thức hoàn thành.
 
-| Quái vật | Độ khó (Strength) | Sát thương vật lý |
+| Nơi | Sự kiện | Cách xử lý |
 |---|---|---|
-| Bóng học sinh | 4 | 1 |
-| Hình nhân bụi phấn | 5 | 1 |
-| Thứ trong tủ | 6 | 1 |
+| Thư viện | Kệ sách đổi chỗ | Knowledge test độ khó 6, thất bại mất 1 HP |
+| Phòng học B | Khuôn mặt bị xoá, Giọng của Thanh, Tên trên tường, Chuông tan học | Willpower test độ khó 6, thất bại mất 1 HP |
+| Phòng học A | Một trong ba quái vật bên dưới | Đánh hoặc đẩy, dùng Strength |
+| Các nơi khác | Hơi thở sau gáy | Mất thẳng 1 HP |
 
-- **Đánh trả:** Strength test, lặp lại cho tới khi thắng, bỏ chạy hoặc chết. Không có Gậy phòng thân thì lần nào cũng trúng đòn, kể cả khi thắng. Có gậy thì chỉ trúng đòn khi test thất bại. Xà beng tăng Strength nhưng không đỡ được đòn.
-- **Bỏ chạy:** không mất HP, mất 1 round.
+"Khuôn mặt bị xoá" là ảo ảnh, không phải Nữ sinh ma xuất hiện thật.
 
-**Ảo giác** (giọng Thanh, tên viết trên tường, chuông tan học): Willpower test độ khó 6, thất bại mất 1 HP vì sát thương tinh thần.
+### 7.2. Đánh quái
+
+| Quái vật | Máu | Độ khó khi đánh | Sát thương |
+|---|---|---|---|
+| Bóng học sinh | 1 | 5 | 1 |
+| Hình nhân bụi phấn | 2 | 3 | 1 |
+| Thứ trong tủ | 3 | 4 | 1 |
+
+| Vũ khí | Sát thương | Cộng khi đánh |
+|---|---|---|
+| Tay không (khi chưa có vũ khí) | 1 | 0 |
+| Gậy phòng thân | 2 | +1 Strength |
+| Xà beng | 3 | 0 |
+
+- Trận đánh kéo dài tới khi quái chết, bị đẩy đi, hoặc Main chết. Cả trận không tốn thêm round. Không dùng được thuốc giữa trận.
+- **Đánh:** Strength test; đạt thì quái mất máu theo vũ khí. Quái còn sống sau lượt của Main thì đánh trả, Main mất 1 HP. Quái chết không quay lại trong run đó, và sự kiện kế tiếp bị bỏ qua.
+- **Đẩy đi chỗ khác:** Strength test độ khó 4, vũ khí không giúp gì. Đạt thì quái sang một phòng kề bên, giữ nguyên vết thương và chờ ở đó. Trượt thì Main mất 1 HP.
+- Khi đánh quái, chỉ tính Strength gốc và điểm cộng của vũ khí đang chọn. Điểm +1/+2 Strength của gậy và xà beng trong inventory chỉ dùng cho các test khác.
+
+### 7.3. Sách gây hại và thuốc
 
 **Sách gây hại:** đọc truyện đô thị (độ khó 5), nhật ký học sinh (6) và tài liệu nghi thức (5) luôn cho manh mối, sau đó phải qua một Willpower test để tránh mất 1 HP vì sát thương tinh thần.
 
@@ -241,7 +260,7 @@ Cứ 4-6 round có một sự cố gây hại xảy ra sau khi Main làm xong m�
 ## 8. Thời gian, cái chết và vòng lặp
 
 - Mỗi run có tối đa 20 round; một round tương đương khoảng ba phút, tổng cộng một giờ.
-- Mọi action đều tốn 1 round, kể cả đọc tài liệu và hoàn thành nghi thức. Di chuyển qua MAP, lời thoại và mở giao diện không tốn round.
+- Mọi action đều tốn 1 round, kể cả đọc tài liệu và hoàn thành nghi thức. Mỗi lần di chuyển qua MAP cũng tốn 1 round. Lời thoại, mở giao diện và dùng thuốc không tốn round.
 - HP hoặc số round còn lại về 0 đều làm Main chết. Không có chỉ số Spirit.
 - Đi tới cổng trước khi hoàn tất nghi thức không làm Main chết; màn chắn chỉ giữ cậu lại.
 - Khi chết, Death Count tăng một lần. Respawn ở phòng học ban đầu, khôi phục HP/stats/inventory và trạng thái gameplay ban đầu, đồng thời reset thời gian về mức tối đa.

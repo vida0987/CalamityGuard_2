@@ -42,9 +42,9 @@ init 0 python:
 
     register_item("guard_club", {
         "name": "Gậy phòng thân",
-        "description": "Gậy gỗ chắc tay, đủ để đỡ đòn khi bị tấn công. Trên cán có những vết răng.",
+        "description": "Gậy gỗ nhẹ và chắc tay. Đánh dễ trúng, gây 2 sát thương. Trên cán có những vết răng.",
         "item_type": "equipment",
-        "is_weapon": True,
+        "weapon": {"damage": 2, "hit_bonus": 1},
         "effects": [{"type": "stat_bonus", "stat": "strength", "value": 1}],
         "stackable": False,
         "max_stack": 1,
@@ -52,7 +52,8 @@ init 0 python:
 
     register_item("crowbar", {
         "name": "Xà beng",
-        "description": "Thanh sắt nặng và lạnh, dùng để bẩy những thứ bị kẹt. Quá nặng để đỡ đòn.",
+        "weapon": {"damage": 3, "hit_bonus": 0},
+        "description": "Thanh sắt nặng và lạnh, dùng để bẩy những thứ bị kẹt. Đánh khó trúng hơn gậy, nhưng gây 3 sát thương.",
         "item_type": "equipment",
         "effects": [{"type": "stat_bonus", "stat": "strength", "value": 2}],
         "stackable": False,

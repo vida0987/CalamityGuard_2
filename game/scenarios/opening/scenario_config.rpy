@@ -6,20 +6,28 @@ init -5 python:
         "entry_label": "opening_prologue",
         "respawn_label": "opening_placeholder",
         "enabled": True,
-        "version": 6,
+        "version": 7,
         "gameplay": {
             "max_rounds": 20,
             "random_hazards": {
-                # A harmful event happens every 4-6 rounds until the ritual is done.
-                "interval": (4, 6),
-                "pool": [
-                    "opening_shadow_student",
-                    "opening_chalk_figure",
-                    "opening_locker_crawler",
-                    "opening_hallucination_voice",
-                    "opening_hallucination_board",
-                    "opening_hallucination_bell",
-                ],
+                # An event happens every 5 rounds, in the player's current location, until the ritual is done.
+                "interval": 5,
+                # To add an event: register it in hazards.rpy, then put its id in a list here.
+                "pools": {
+                    "opening_library": ["opening_shifting_shelves"],
+                    "opening_classroom_a": [
+                        "opening_shadow_student",
+                        "opening_chalk_figure",
+                        "opening_locker_crawler",
+                    ],
+                    "opening_classroom_b": [
+                        "opening_blotted_girl",
+                        "opening_hallucination_voice",
+                        "opening_hallucination_board",
+                        "opening_hallucination_bell",
+                    ],
+                },
+                "default_pool": ["opening_breath"],
                 "disabled_when": {"temporary_state": {"opening_ritual_completed": True}},
             },
             "initial_location": "opening_location",

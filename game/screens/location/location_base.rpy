@@ -11,7 +11,7 @@ screen location_screen():
         use ui_option_window(map_title, Hide("location_screen"), width=520):
             text location["description"] style "ui_muted_text"
 
-            text "Move to:" style "ui_muted_text"
+            text "Đi tới (mỗi lần tốn 1 lượt, còn [get_remaining_rounds()] lượt):" style "ui_muted_text"
             for destination in get_location_navigation():
                 $ destination_data = get_location(destination)
                 if destination_data:
@@ -19,7 +19,7 @@ screen location_screen():
                         xfill True
                         action [
                             Hide("location_screen"),
-                            Call("enter_location_flow", destination),
+                            Call("travel_to_location", destination),
                         ]
     else:
         use ui_option_window("Map", Hide("location_screen"), width=520):

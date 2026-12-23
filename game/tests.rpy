@@ -161,30 +161,56 @@ init python:
         assert reset_time() and set_hp(5)
         state = get_opening_temporary_state()
 
-        for hazard_id in get_hazard_config()["pool"]:
-            hazard = get_hazard(hazard_id)
-            test_id = get_monster(hazard["monster_id"])["test_id"] if hazard["type"] == "monster" else hazard["test_id"]
-            assert run_stat_test(test_id)["valid"], hazard_id
+        pools = get_hazard_config()["pools"]
+        for location_id in LOCATION_REGISTRY:
+            for hazard_id in get_hazard_pool(location_id):
+                hazard = get_hazard(hazard_id)
+                assert hazard["title"], hazard_id
+                if hazard["type"] == "monster":
+                    monster = get_monster(hazard["monster_id"])
+                    for test_id in (monster["test_id"], monster["push_test_id"]):
+                        assert get_stat_test(test_id)["type"] == "strength", hazard_id
+                    assert location_id == "opening_classroom_a"
+                elif hazard["type"] == "test":
+                    expected = {"opening_library": "knowledge", "opening_classroom_b": "willpower"}
+                    assert get_stat_test(hazard["test_id"])["type"] == expected[location_id], hazard_id
+                else:
+                    assert hazard["type"] == "direct" and location_id not in pools, hazard_id
 
-        for repeat in range(20):
-            state.pop("next_hazard_round", None)
-            begin_hazard_timer()
-            assert 4 <= state["next_hazard_round"] <= 6
-        state["next_hazard_round"] = 4
-        for round_number in range(3):
+        begin_hazard_timer()
+        assert state["next_hazard_round"] == 5
+        for round_number in range(4):
             advance_round("hazard_%d" % round_number)
             assert not is_hazard_due()
-        advance_round("hazard_3")
+        advance_round("hazard_4")
         assert is_hazard_due()
-        drawn = [draw_random_hazard() for hazard_id in get_hazard_config()["pool"]]
-        assert sorted(drawn) == sorted(get_hazard_config()["pool"])
+
+        assert enter_location("opening_classroom_a")
+        monsters = pools["opening_classroom_a"]
+        assert sorted(draw_random_hazard() for hazard_id in monsters) == sorted(monsters)
+        # Pushed monsters leave their room and wait in the new one; dead ones never return.
+        state["moved_hazards"] = {monsters[0]: "opening_library"}
+        state["defeated_hazards"] = [monsters[1]]
+        assert all(draw_random_hazard() == monsters[2] for repeat in range(5))
+        assert enter_location("opening_library")
+        assert draw_random_hazard() == monsters[0]
+        state["defeated_hazards"] = list(monsters)
+        assert draw_random_hazard() == "opening_shifting_shelves"
+        assert enter_location("opening_classroom_a")
+        assert draw_random_hazard() is None
+        for key in ("moved_hazards", "defeated_hazards", "used_hazards"):
+            state.pop(key)
+        assert enter_location("opening_location")
+        assert draw_random_hazard() == "opening_breath"
+        state.pop("used_hazards")
         mark_opening_ritual_completed()
         assert not is_hazard_due()
         state.pop("opening_ritual_completed")
 
-        assert not has_weapon()
-        assert add_item("crowbar") and not has_weapon()
-        assert add_item("guard_club") and has_weapon()
+        assert [weapon["damage"] for weapon in get_weapons()] == [1]
+        assert add_item("guard_club") and add_item("crowbar")
+        assert [(w["damage"], w["hit_bonus"]) for w in get_weapons()] == [(2, 1), (3, 0)]
+        assert get_fight_strength() == 4
 
         assert add_item("healing_medicine", 2)
         assert not use_item("healing_medicine")
@@ -195,8 +221,9 @@ init python:
         assert reset_time()
         return True
 
-    def set_up_monster_test(card_id, items=()):
-        # Fixed cards make the fight predictable; only one monster is left in the pool.
+    def set_up_event_test(card_id, monster_id=None, items=()):
+        # A fixed card makes the result predictable. The event is due after the next action;
+        # a monster is placed in the current room the same way as one that was pushed there.
         global test_card_pool
         test_card_pool = {card_id: 1}
         profile = get_character_profile("player")
@@ -206,8 +233,10 @@ init python:
         reset_time()
         set_hp(5)
         state = get_opening_temporary_state()
+        for key in ("defeated_hazards", "monster_health", "used_hazards"):
+            state.pop(key, None)
         state["next_hazard_round"] = 1
-        state["used_hazards"] = [h for h in get_hazard_config()["pool"] if h != "opening_shadow_student"]
+        state["moved_hazards"] = {monster_id: current_location_id} if monster_id else {}
         scenario_states["opening"]["completed_actions"] = []
 
 testsuite default:
@@ -240,6 +269,7 @@ testsuite default:
         advance until screen "scenario_selection"
         click "Start"
         advance until screen "test_tutorial_screen"
+        click "Tiếp theo"
         click "Đã hiểu"
         advance until screen "choice"
         click "Giữ chặt đồng xu"
@@ -274,6 +304,7 @@ testsuite default:
         $ _test.timeout = 10.0
         click "HELP"
         advance until screen "test_tutorial_screen"
+        click "Tiếp theo"
         click "Đã hiểu"
         assert eval renpy.get_screen("test_tutorial_screen") is None
 
@@ -301,42 +332,87 @@ testsuite default:
         assert eval renpy.get_screen("journal_screen") is None
         assert eval renpy.get_screen("gameplay_hud") is not None
 
-    testcase monster_fight_through_ui:
-        description "Unarmed wins still hurt, armed wins do not, fleeing costs a round, and losing all HP kills."
+    testcase random_events_through_ui:
+        description "A direct event always hurts, and a test event hurts only when the test fails."
         $ _test.timeout = 10.0
-        $ set_up_monster_test("auto_success")
+        $ set_up_event_test("auto_success")
         click "ACTIONS"
         click "Kiểm tra bàn học"
-        advance until screen "choice"
-        click "Đánh trả"
+        advance until screen "event_window"
+        click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 4
+        assert eval get_opening_temporary_state()["next_hazard_round"] == 6
+
+        $ set_up_event_test("auto_success", "opening_blotted_girl")
+        click "ACTIONS"
+        click "Kiểm tra bàn học"
+        advance until screen "event_window"
+        click "Làm bài test"
+        click "Tiếp tục"
+        advance until eval active_interaction is None
+        assert eval get_hp() == 5
+
+        $ set_up_event_test("auto_failure", "opening_shifting_shelves")
+        click "ACTIONS"
+        click "Kiểm tra bàn học"
+        advance until screen "event_window"
+        click "Làm bài test"
+        click "Tiếp tục"
+        advance until eval active_interaction is None
+        assert eval get_hp() == 4
+
+    testcase monster_fight_through_ui:
+        description "Fights last until the monster dies, is pushed away, or the player dies."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success", "opening_shadow_student")
+        click "ACTIONS"
+        click "Kiểm tra bàn học"
+        advance until screen "event_window"
+        click "tay không"
+        click "Tiếp tục"
+        advance until eval active_interaction is None
+        assert eval get_hp() == 5
         assert eval get_remaining_rounds() == 19
+        assert eval get_opening_temporary_state()["defeated_hazards"] == ["opening_shadow_student"]
+        assert eval get_opening_temporary_state()["next_hazard_round"] == 11
 
-        $ set_up_monster_test("auto_success", ["guard_club"])
+        $ set_up_event_test("auto_success", "opening_locker_crawler", ["guard_club"])
         click "ACTIONS"
         click "Kiểm tra bàn học"
-        advance until screen "choice"
-        click "Đánh trả"
+        advance until screen "event_window"
+        click "Gậy phòng thân"
+        pause 0.2
+        assert eval get_monster_health("opening_locker_crawler") == 1
+        assert eval get_hp() == 4
+        click "Gậy phòng thân"
+        click "Tiếp tục"
         advance until eval active_interaction is None
-        assert eval get_hp() == 5
+        assert eval get_hp() == 4
+        assert eval get_monster_health("opening_locker_crawler") == 0
 
-        $ set_up_monster_test("auto_failure")
+        $ set_up_event_test("auto_success", "opening_locker_crawler")
         click "ACTIONS"
         click "Kiểm tra bàn học"
-        advance until screen "choice"
-        click "Bỏ chạy"
+        advance until screen "event_window"
+        click "Đẩy đi chỗ khác"
+        click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 5
-        assert eval get_remaining_rounds() == 18
+        assert eval get_opening_temporary_state()["moved_hazards"]["opening_locker_crawler"] in get_location_navigation()
+        assert eval get_opening_temporary_state()["next_hazard_round"] == 6
 
-        $ set_up_monster_test("auto_failure", ["guard_club"])
-        $ set_hp(1)
+        $ set_up_event_test("auto_failure", "opening_locker_crawler", ["guard_club", "crowbar"])
+        $ set_hp(2)
         $ previous_deaths = get_death_count()
         click "ACTIONS"
         click "Kiểm tra bàn học"
-        advance until screen "choice"
-        click "Đánh trả"
+        advance until screen "event_window"
+        click "Xà beng"
+        pause 0.2
+        assert eval get_hp() == 1
+        click "Đẩy đi chỗ khác"
+        click "Tiếp tục"
         advance until screen "game_over"
         assert eval get_death_reason() == "hp_depleted"
         assert eval get_death_count() == previous_deaths + 1
@@ -346,6 +422,32 @@ testsuite default:
         assert eval get_hp() == 5
         assert eval not is_dead()
         assert eval "next_hazard_round" not in get_opening_temporary_state()
+
+    testcase travel_costs_a_round:
+        description "Moving costs one round, can meet an event on arrival, and can use up the last round."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success")
+        click "MAP"
+        click "Thư viện"
+        click id "location_intro_continue"
+        advance until screen "event_window"
+        assert eval get_remaining_rounds() == 19
+        click "Làm bài test"
+        click "Tiếp tục"
+        advance until eval renpy.get_statement_name() == "pause"
+        assert eval current_location_id == "opening_library"
+        assert eval get_opening_temporary_state()["used_hazards"] == ["opening_shifting_shelves"]
+        assert eval get_hp() == 5
+
+        $ time_state["remaining_rounds"] = 1
+        click "MAP"
+        click "Phòng học ban đầu"
+        advance until screen "game_over"
+        assert eval get_death_reason() == "time_expired"
+        click "Respawn"
+        advance until screen "location_intro_screen"
+        assert eval get_remaining_rounds() == 20
+        click id "location_intro_continue"
 
     testcase opening_barrier_to_ending:
         description "Plays the barrier, a wrong and a right coin choice, the ending, and a replay through the UI."
@@ -359,7 +461,7 @@ testsuite default:
         assert eval current_location_id == "opening_gate"
         assert eval get_opening_temporary_state()["barrier_seen"]
         assert eval not get_location_actions()
-        assert eval get_remaining_rounds() == 20
+        assert eval get_remaining_rounds() == 19
         click "MAP"
         click "Phòng học ban đầu"
         click id "location_intro_continue"
@@ -369,14 +471,14 @@ testsuite default:
         click "Giữa tờ giấy"
         advance until eval active_interaction is None
         assert eval not is_opening_ritual_completed()
-        assert eval get_remaining_rounds() == 18
+        assert eval get_remaining_rounds() == 16
         click "ACTIONS"
         click "Ghép và hoàn thành nghi thức"
         advance until screen "choice"
         click "Điểm kết thúc của nét mực"
         advance until eval active_interaction is None
         assert eval is_opening_ritual_completed()
-        assert eval get_remaining_rounds() == 17
+        assert eval get_remaining_rounds() == 15
         click "MAP"
         click "Cổng trường"
         click id "location_intro_continue"

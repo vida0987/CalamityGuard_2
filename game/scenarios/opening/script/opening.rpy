@@ -167,6 +167,19 @@ label enter_location_flow(location_id):
             call opening_gate_barrier from _call_opening_gate_barrier
     return
 
+label travel_to_location(location_id):
+    # Moving costs one round. An event that falls due happens in the new location.
+    if not enter_location(location_id):
+        return
+    $ begin_hazard_timer()
+    $ advance_round("travel:%s:%d" % (location_id, time_state["round_index"]))
+    if is_dead():
+        return
+    call enter_location_flow(location_id) from _call_travel_enter_location_flow
+    if is_hazard_due():
+        call run_random_hazard from _call_travel_run_random_hazard
+    return
+
 label opening_idle:
     pause
     jump opening_idle

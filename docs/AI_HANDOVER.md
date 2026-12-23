@@ -127,7 +127,7 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - `advance_round(round_token)` is the central round-advance path; duplicate token calls do not deduct another round.
 - Rendering/dialogue does not itself advance time.
-- Every location action consumes a round, including reading and completing the ritual. Moving between locations is free. The escape action jumps to the ending before its round is counted.
+- Every location action consumes a round, including reading and completing the ritual. Moving through MAP also costs one round (`travel_to_location` in `opening.rpy`); spawning in the first room does not. The escape action jumps to the ending before its round is counted.
 
 ### Prologue and test guide
 
@@ -135,12 +135,14 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 - `game/screens/gameplay/test_tutorial.rpy` is the test guide, also opened by HELP in the HUD. Its card odds are read from the live pool.
 - Narration is second person ("bạn") in a psychological-horror tone; the rules are in section 1 of the Story Bible.
 
-### Random hazards and combat
+### Random events and combat
 
-- `game/systems/event/hazard_manager.rpy` holds the generic logic; `game/scenarios/opening/hazards.rpy` holds the monsters, hallucinations and harmful books.
-- `random_hazards` in `scenario_config.rpy` sets the interval (4-6 rounds), the pool, and when hazards stop.
-- `run_location_action` triggers a due hazard after the round is counted. The countdown and used hazards live in the scenario's temporary state, so respawn resets them.
-- Items with `is_weapon: True` (the guard club) block hits on a won Strength test. Items with a `heal` effect can be used from the inventory.
+- `game/systems/event/hazard_manager.rpy` holds the generic logic, `game/screens/gameplay/event_window.rpy` the window, and `game/scenarios/opening/hazards.rpy` the monsters, events and harmful books.
+- `random_hazards` in `scenario_config.rpy` sets the interval (5 rounds), one event list per location (`pools`), the `default_pool` for all other locations, and when events stop.
+- To add an event: register it in `hazards.rpy` (types `test`, `direct`, `monster`), then add its id to a list in `pools`. Its picture is `game/assets/images/events/<id>.png`; a placeholder shows while the file is missing.
+- `run_location_action` and `travel_to_location` trigger a due event after the round is counted. Timer, used events, monster health, defeated and pushed monsters all live in the scenario's temporary state, so respawn resets them.
+- Weapons are items with `weapon: {"damage", "hit_bonus"}`. Fights use the player's Strength without item bonuses plus the chosen weapon's `hit_bonus`; the rules are in section 7.2 of the Story Bible.
+- Items with a `heal` effect can be used from the inventory, but not while the event window is open.
 
 ## 6. Worktree and change status (important)
 

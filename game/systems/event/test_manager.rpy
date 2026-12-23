@@ -83,7 +83,8 @@ init -10 python:
             if event_conditions_met(bonus.get("conditions", {}))
         ]
 
-    def run_stat_test(test_id):
+    def run_stat_test(test_id, stat_value=None, extra_bonuses=()):
+        # stat_value replaces the player's current stat; extra_bonuses use the same form as test bonuses.
         test = get_stat_test(test_id)
         if test is None:
             return {
@@ -122,8 +123,9 @@ init -10 python:
                 "error": "invalid_stat_type",
             }
 
-        player_effective_stats = get_effective_character_stats("player")
-        stat_value = player_effective_stats.get(stat_type) if player_effective_stats else None
+        if stat_value is None:
+            player_effective_stats = get_effective_character_stats("player")
+            stat_value = player_effective_stats.get(stat_type) if player_effective_stats else None
         if stat_value is None:
             return {
                 "test_id": test_id,
@@ -280,7 +282,7 @@ init -10 python:
                     break
                 pending_card_ids.append(additional_card_id)
 
-        clue_bonuses = get_active_test_bonuses(test)
+        clue_bonuses = get_active_test_bonuses(test) + list(extra_bonuses)
         clue_bonus_total = sum(bonus["value"] for bonus in clue_bonuses)
         final_score = stat_value + clue_bonus_total + total_modifier
         margin = final_score - test["difficulty"]
