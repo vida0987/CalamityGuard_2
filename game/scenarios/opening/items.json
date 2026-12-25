@@ -1,0 +1,120 @@
+{
+    "handkerchief": {
+        "name": "Khăn tay",
+        "description": "Chiếc khăn tay bạn vẫn mang theo. Có một vết ố trên đó, hình dạng gợi nhớ một khuôn mặt. Bạn không nhớ là của ai.",
+        "image": "handkerchief.png",
+        "item_type": "key_item",
+        "stackable": false,
+        "max_stack": 1
+    },
+    "ritual_coin": {
+        "name": "Đồng xu nghi thức",
+        "description": "Đồng xu của nghi thức. Để trong túi bao lâu nó cũng không ấm lên.",
+        "image": "ritual_coin.png",
+        "item_type": "key_item",
+        "stackable": false,
+        "max_stack": 1
+    },
+    "ritual_fragment_classroom_b": {
+        "name": "Mảnh giấy nghi thức — Phòng học B",
+        "description": "Mảnh giấy tìm được ở Phòng học B. Mép rách hơi ẩm, như vừa mới bị xé.",
+        "image": "ritual_fragment_classroom_b.png",
+        "item_type": "key_item",
+        "stackable": false,
+        "max_stack": 1
+    },
+    "ritual_fragment_library": {
+        "name": "Mảnh giấy nghi thức — Thư viện",
+        "description": "Mảnh giấy tìm được ở Thư viện. Mép rách hơi ẩm, như vừa mới bị xé.",
+        "image": "ritual_fragment_library.png",
+        "item_type": "key_item",
+        "stackable": false,
+        "max_stack": 1
+    },
+    "ritual_fragment_classroom_a": {
+        "name": "Mảnh giấy nghi thức — Phòng học A",
+        "description": "Mảnh giấy tìm được ở Phòng học A. Mép rách hơi ẩm, như vừa mới bị xé.",
+        "image": "ritual_fragment_classroom_a.png",
+        "item_type": "key_item",
+        "stackable": false,
+        "max_stack": 1
+    },
+    "healing_medicine": {
+        "name": "Thuốc hồi phục",
+        "description": "Lọ thuốc còn nguyên niêm phong. Nhãn đề ngày của rất nhiều năm sau. Dùng từ túi đồ, không tốn lượt.",
+        "image": "healing_medicine.png",
+        "item_type": "consumable",
+        "stackable": true,
+        "max_stack": 5,
+        "effects": [
+            {
+                "type": "heal",
+                "value": 1
+            }
+        ]
+    },
+    "bandage": {
+        "name": "Bông băng",
+        "description": "Cuộn bông băng trắng, thoang thoảng mùi hoá chất. Hồi 1 HP. Dùng từ túi đồ, không tốn lượt.",
+        "image": "bandage.png",
+        "item_type": "consumable",
+        "stackable": true,
+        "max_stack": 5,
+        "effects": [
+            {
+                "type": "heal",
+                "value": 1
+            }
+        ]
+    },
+    "acid_bottle": {
+        "name": "Chai axit",
+        "description": "Chất lỏng trong suốt, nút thuỷ tinh. Ném vào quái khi giáp mặt: luôn trúng, gây 2 sát thương, dùng một lần.",
+        "image": "acid_bottle.png",
+        "item_type": "consumable",
+        "stackable": true,
+        "max_stack": 5,
+        "throwable": {
+            "damage": 2,
+            "text": "Chai axit vỡ trên người nó. Tiếng xèo kéo dài, và mùi khét ngọt lịm."
+        }
+    },
+    "guard_club": {
+        "name": "Gậy phòng thân",
+        "description": "Gậy gỗ nhẹ và chắc tay. Đánh dễ trúng, gây 2 sát thương. Trên cán có những vết răng.",
+        "image": "guard_club.png",
+        "item_type": "equipment",
+        "stackable": false,
+        "max_stack": 1,
+        "effects": [
+            {
+                "type": "stat_bonus",
+                "stat": "strength",
+                "value": 1
+            }
+        ],
+        "weapon": {
+            "damage": 2,
+            "hit_bonus": 1
+        }
+    },
+    "crowbar": {
+        "name": "Xà beng",
+        "description": "Thanh sắt nặng và lạnh, dùng để bẩy những thứ bị kẹt. Đánh khó trúng hơn gậy, nhưng gây 3 sát thương.",
+        "image": "crowbar.png",
+        "item_type": "equipment",
+        "stackable": false,
+        "max_stack": 1,
+        "effects": [
+            {
+                "type": "stat_bonus",
+                "stat": "strength",
+                "value": 2
+            }
+        ],
+        "weapon": {
+            "damage": 3,
+            "hit_bonus": 0
+        }
+    }
+}

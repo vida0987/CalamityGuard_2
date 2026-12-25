@@ -1,0 +1,88 @@
+[
+    {
+        "id": "modifier_0",
+        "quantity": 2,
+        "color": "#d8cfc4",
+        "description": "Không đổi điểm",
+        "effects": [
+            {"type": "test_modifier", "value": 0}
+        ]
+    },
+    {
+        "id": "modifier_plus_1",
+        "quantity": 2,
+        "color": "#7fd6c2",
+        "description": "Cộng 1 điểm",
+        "effects": [
+            {"type": "test_modifier", "value": 1}
+        ]
+    },
+    {
+        "id": "modifier_minus_1",
+        "quantity": 2,
+        "color": "#ff9a6b",
+        "description": "Trừ 1 điểm",
+        "effects": [
+            {"type": "test_modifier", "value": -1}
+        ]
+    },
+    {
+        "id": "auto_success",
+        "quantity": 1,
+        "color": "#ffd27a",
+        "icon": "star",
+        "description": "Chắc chắn đạt",
+        "effects": [
+            {"type": "auto_success"}
+        ]
+    },
+    {
+        "id": "auto_failure",
+        "quantity": 1,
+        "color": "#f0523f",
+        "icon": "skull",
+        "description": "Chắc chắn hỏng",
+        "effects": [
+            {"type": "auto_failure"}
+        ]
+    },
+    {
+        "id": "curse_2",
+        "quantity": 0,
+        "color": "#c77dff",
+        "description": "Trừ 2 điểm",
+        "effects": [
+            {"type": "test_modifier", "value": -2}
+        ]
+    },
+    {
+        "id": "curse_3",
+        "quantity": 0,
+        "color": "#c77dff",
+        "description": "Trừ 3 điểm",
+        "effects": [
+            {"type": "test_modifier", "value": -3}
+        ]
+    },
+    {
+        "id": "blood_price",
+        "quantity": 0,
+        "color": "#f0523f",
+        "icon": "blood",
+        "description": "Trừ 3 điểm, mất 1 HP",
+        "effects": [
+            {"type": "test_modifier", "value": -3},
+            {"type": "hp_change", "value": -1}
+        ]
+    },
+    {
+        "id": "draw_again",
+        "quantity": 0,
+        "color": "#8fb8ff",
+        "icon": "draw",
+        "description": "Rút thêm 1 lá",
+        "effects": [
+            {"type": "draw_again", "value": 1}
+        ]
+    }
+]

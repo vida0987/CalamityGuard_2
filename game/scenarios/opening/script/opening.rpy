@@ -1,6 +1,14 @@
 define woman = Character("Người phụ nữ")
 define thanh = Character("Thanh")
 
+image thanh = Transform("assets/images/characters/thanh.png", xysize=(440, 660), fit="contain")
+image thanh scared = Transform("assets/images/characters/thanh_scared.png", xysize=(440, 660), fit="contain")
+image woman = Transform("assets/images/characters/woman.png", xysize=(440, 660), fit="contain")
+
+transform character_right:
+    xalign 0.8
+    yalign 1.0
+
 init -10 python:
     OPENING_RITUAL_FRAGMENT_IDS = (
         "ritual_fragment_classroom_b",
@@ -87,6 +95,8 @@ label opening_prologue:
     scene bg opening_prologue
     with dissolve
     "Bạn quen Thanh từ hồi còn bé. Từ hồi đó, nó đã mê những chuyện mà người lớn dặn đừng kể sau khi trời tối."
+    show thanh at character_right
+    with dissolve
     "Chiều nay nó tìm được một tờ giấy trong thư viện. Không tên sách, không mã số. Nó bảo tờ giấy nằm ngay trang nó mở ra, như thể đang đợi."
     thanh "Ở lại với tao một lát thôi. Làm xong rồi về."
     "Nghe ngu thật. Nhưng bạn chẳng có việc gì để làm, và Thanh thì đã kéo sẵn ghế."
@@ -108,7 +118,7 @@ label opening_prologue:
             pass
 
     $ test_result = run_stat_test("opening_prologue_test")
-    "[describe_stat_test_result(test_result)]"
+    call show_card_draw(test_result) from _call_opening_show_card_draw_1
     if test_result["automatic_override"]:
         "(Lá bài này quyết định luôn kết quả, không cần so điểm.)"
     elif test_result["success"]:
@@ -120,6 +130,8 @@ label opening_prologue:
         "Bạn giữ được. Dưới ngón tay, đồng xu thôi cựa quậy."
     else:
         "Ngón tay bạn trượt đi. Chỉ một chút thôi. Đồng xu tự xoay một vòng rồi nằm im."
+    show thanh scared at character_right
+    with dissolve
     "Thanh không nói gì. Khi bạn ngẩng lên, nó đang nhìn vào một điểm ngay sau vai bạn."
     thanh "Đừng quay lại."
     scene black
@@ -156,12 +168,20 @@ label show_location_intro(location_id):
         )
     return
 
+# Counts trips. The map can be used while a room description is still open; the visit that
+# was interrupted compares this number and stops, instead of going on in the wrong room.
+default location_visit = 0
+
 label enter_location_flow(location_id):
+    $ renpy.dynamic("visit_number")
+    $ visit_number = location_visit
     if not enter_location(location_id):
         return
     if show_location_background(location_id):
         with dissolve
     call show_location_intro(location_id) from _call_show_location_intro
+    if location_visit != visit_number:
+        return
     if current_scenario_id == "opening" and location_id == "opening_gate":
         if not is_opening_ritual_completed():
             call opening_gate_barrier from _call_opening_gate_barrier
@@ -171,13 +191,34 @@ label travel_to_location(location_id):
     # Moving costs one round. An event that falls due happens in the new location.
     if not enter_location(location_id):
         return
+    $ renpy.dynamic("trip_number")
+    $ location_visit += 1
+    $ trip_number = location_visit
     $ begin_hazard_timer()
     $ advance_round("travel:%s:%d" % (location_id, time_state["round_index"]))
     if is_dead():
         return
-    call enter_location_flow(location_id) from _call_travel_enter_location_flow
-    if is_hazard_due():
-        call run_random_hazard from _call_travel_run_random_hazard
+    if show_location_background(location_id):
+        with dissolve
+    # A monster in the room comes first: nothing else can be done until it is dealt with.
+    $ met_monster = get_waiting_monster() is not None
+    call run_waiting_monsters from _call_travel_run_waiting_monsters
+    if is_dead():
+        return
+    if flee_destination is None:
+        call enter_location_flow(location_id) from _call_travel_enter_location_flow
+        if location_visit != trip_number:
+            return
+        if not met_monster and is_hazard_due():
+            call run_random_hazard from _call_travel_run_random_hazard
+    call finish_fleeing from _call_travel_finish_fleeing
+    return
+
+label finish_fleeing:
+    if flee_destination is not None and not is_dead():
+        $ next_location_id = flee_destination
+        $ flee_destination = None
+        call travel_to_location(next_location_id) from _call_flee_travel_to_location
     return
 
 label opening_idle:
@@ -194,7 +235,7 @@ label opening_action_remember_opening:
     if not test_result["valid"]:
         "Bạn cố nhớ. Có gì đó trong đầu bạn đẩy ngược trở lại."
         return False
-    "[describe_stat_test_result(test_result)]"
+    call show_card_draw(test_result) from _call_opening_show_card_draw_2
     if test_result["outcome"] == "opening_memory_recovered":
         "Đèn tắt. Đồng xu vẫn nằm giữa tờ giấy. Trong bóng tối, bạn nghe Thanh thở, rồi nghe thêm một hơi thở nữa."
         "Tờ giấy tự nhấc mình khỏi mặt bàn. Một luồng gió xé nó làm ba, chậm rãi, như người ta xé một lá thư. Mỗi mảnh bay về một hướng trong trường."
@@ -272,7 +313,7 @@ label opening_action_find_fragment_2:
     if not test_result["valid"]:
         "Những gáy sách nhoè đi mỗi khi bạn cố đọc chúng."
         return False
-    "[describe_stat_test_result(test_result)]"
+    call show_card_draw(test_result) from _call_opening_show_card_draw_3
     if test_result["outcome"] == "fragment_2_found":
         "Có một cuốn bị đẩy sâu hơn những cuốn khác. Chỉ vài milimét. Như có ai đó giấu vội, rồi mong bạn sẽ thấy."
         "Bạn rút nó ra. Một mảnh giấy trượt theo, ấm như vừa rời khỏi tay người."
@@ -293,7 +334,7 @@ label opening_action_break_fragment_3:
     if not test_result["valid"]:
         "Bạn vừa chạm vào mép tủ thì cổ tay nhói lên, và bạn buông ra."
         return False
-    "[describe_stat_test_result(test_result)]"
+    call show_card_draw(test_result) from _call_opening_show_card_draw_4
     if test_result["outcome"] == "fragment_3_found":
         "Bạn dồn hết sức bẩy cánh gỗ khỏi khung. Chốt bật ra với một tiếng rắc, khô như tiếng xương."
         "Dưới đáy tủ là một mảnh giấy. Mặt trong cánh tủ đầy vết cào. Từ bên trong."
@@ -314,7 +355,7 @@ label opening_action_recover_fragment_1:
     if not test_result["valid"]:
         "Bạn nhắm mắt. Chỉ có tiếng chuông, rất xa, và cái lạnh trong túi áo."
         return False
-    "[describe_stat_test_result(test_result)]"
+    call show_card_draw(test_result) from _call_opening_show_card_draw_5
     if test_result["outcome"] == "fragment_1_found":
         "Bạn nhắm mắt và để luồng gió đó thổi qua lần nữa. Nó đi dọc hành lang, rẽ vào đây, rồi dừng lại sau tấm bảng."
         "Bạn mở mắt. Mảnh giấy mắc dưới chân bàn trong góc tối. Bạn nhặt nó lên thật nhanh, và không nhìn vào phần tối còn lại."
@@ -381,6 +422,8 @@ label opening_ending:
     scene bg opening_ending
     with dissolve
     "Rồi bạn đã ở ngoài cổng. Trời tối bình thường. Có tiếng xe chạy đâu đó."
+    show woman at character_right
+    with dissolve
     "Một người phụ nữ đứng chờ sẵn. Cô ấy không nhìn mặt bạn. Cô ấy nhìn tờ giấy trong tay bạn."
     woman "Tôi thuộc Cục Quản lý Hiện tượng Siêu nhiên. Có vẻ cậu vừa trải qua một chuyện không dễ giải thích."
     "Bạn muốn hỏi về Thanh. Nhưng khi mở miệng, bạn phải mất một lúc mới nhớ ra cái tên đó."

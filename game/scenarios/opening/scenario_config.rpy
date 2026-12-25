@@ -6,7 +6,7 @@ init -5 python:
         "entry_label": "opening_prologue",
         "respawn_label": "opening_placeholder",
         "enabled": True,
-        "version": 7,
+        "version": 9,
         "gameplay": {
             "max_rounds": 20,
             "random_hazards": {

@@ -1,6 +1,6 @@
 # THE LAST BELL — Story Bible
 
-> **Trạng thái hình ảnh (2026-12-12):** Môi trường hiện tại không có công cụ AI Image Generation hoặc khả năng ghi ảnh được tạo vào workspace. Công cụ liên quan duy nhất chỉ áp dụng ảnh có sẵn làm chat background; nó không tạo ảnh. Vì vậy tài liệu này hiện **chưa có ảnh được tạo hoặc nhúng**. Các mục Visual Reference bên dưới là prompt sản xuất, không phải ảnh hay asset đã hoàn thành.
+> **Trạng thái hình ảnh (2026-12-26):** Background, nhân vật (Thanh, Thanh sợ hãi, người phụ nữ), bốn quái vật và sáu sự kiện ngẫu nhiên đều đã có ảnh, tạo bằng ChatGPT theo phong cách flat vector và nằm trong `game/assets/images/`. Các prompt bên dưới là bản nháp cũ, chỉ để tham khảo. Nữ sinh ma chưa có ảnh.
 
 ## 1. Định hướng
 
@@ -68,9 +68,9 @@ Main ghép ba mảnh, đặt đồng xu tại vị trí kết thúc và hoàn th
 - Tự giới thiệu là thành viên Cục Quản lý Hiện tượng Siêu nhiên.
 - Danh tính, tên và nhiệm vụ cụ thể chưa được xác nhận.
 
-## 4. Bảy địa điểm và kịch bản action
+## 4. Chín địa điểm và kịch bản action
 
-Đường đi giữa các phòng được chọn qua **MAP**. Mỗi lần vào phòng, intro location được trình bày trước.
+Đường đi giữa các phòng được chọn qua **MAP**: một bản đồ trường toàn màn hình, mỗi phòng là một nút tròn, các phòng đi tới nhau được nối bằng một đường kẻ. Chỉ bấm được phòng nối trực tiếp với phòng đang đứng. Mỗi lần vào phòng, intro location được trình bày trước; bấm chuột để sang phần tiếp theo. Mọi phòng đều có hành động **Nhìn quanh** để xem lại intro, không tốn round và không gây sự kiện.
 
 ### 4.1. Phòng học ban đầu
 
@@ -185,6 +185,24 @@ Main nhắm mắt và lần theo luồng gió trong ký ức. Khi thành công, 
 Khi có đủ ba mảnh và đồng xu, Main trở lại chiếc bàn, ghép các mép rách thành tờ giấy ban đầu rồi chọn nơi đặt đồng xu: giữa tờ giấy, điểm bắt đầu hoặc điểm kết thúc của nét mực. Ký ức nói đồng xu từng nằm ở giữa, nhưng đó là lần nghi thức thất bại; ghi chú trong hồ sơ y tá chỉ ra đáp án đúng là điểm kết thúc. Chọn sai tốn tổng cộng 2 round và được chọn lại. Khi đúng, ánh đỏ dịu xuống và màn chắn trước cổng tan đi.  
 **Kết quả:** Đánh dấu nghi thức hoàn tất. Main phải tự đi tới cổng để chạy thoát.
 
+### 4.9. Phòng thí nghiệm hóa
+
+Phòng phụ, không có mảnh giấy hay manh mối. Nối với phòng học ban đầu, Phòng học A và Phòng y tế.
+
+**Không khí:** Chai lọ ngổn ngang, chất lỏng khô thành vệt, áo blouse khẽ đung đưa dù cửa đóng kín, chân ghế nào cũng có vết gặm còn mới.
+
+**Chuột Đêm:** chờ sẵn và tấn công mỗi lần Main bước vào, cho tới khi bị giết hoặc bị đẩy sang phòng khác. Không xuất hiện sau khi nghi thức hoàn thành.
+
+**Action — Lấy chai axit (không cần test):** nhận 2 Chai axit.
+
+**Action — Lấy bông băng (không cần test):** nhận 1 Bông băng, hồi 1 HP.
+
+### 4.10. Phòng giáo viên
+
+Phòng cố ý để trống: không có action, vật phẩm hay manh mối. Nối với phòng học ban đầu, Phòng bảo vệ và Thư viện. Vẫn dùng sự kiện ngẫu nhiên chung.
+
+**Không khí:** Bàn họp dài trống trơn, ghế đẩy ngay ngắn, tủ hồ sơ đóng kín. Mọi người đã dọn đi hết, như thể họ biết trước.
+
 ## 5. Ba mảnh nghi thức và đồng xu
 
 | Thành phần | Nơi tìm | Cách có được |
@@ -213,7 +231,7 @@ Manh mối làm bài test dễ hơn, nhưng không bắt buộc:
 | Mảnh Phòng học B (Willpower 5) | 6 | Nhớ lại nghi thức: +2 |
 | Mảnh Phòng học A (Strength 4) | 5 | Gậy phòng thân: +1; Xà beng: +2 |
 
-Sau mỗi lần rút bài, hiển thị lá đã rút, tổng điểm so với độ khó và kết quả: thành công vượt bao nhiêu điểm hoặc thất bại thiếu bao nhiêu điểm. Lá thành công/thất bại tự động phải được ghi rõ nếu kết quả lá bài ghi đè điểm số.
+Mỗi bài test có hoạt cảnh tráo bài, rút một lá và lật lên; HP chỉ thay đổi sau khi lá bài đã lật. Lá bài không có tên, chỉ có số hoặc biểu tượng. Sau mỗi lần rút bài, hiển thị lá đã rút, tổng điểm so với độ khó và kết quả: thành công vượt bao nhiêu điểm hoặc thất bại thiếu bao nhiêu điểm. Lá thành công/thất bại tự động phải được ghi rõ nếu kết quả lá bài ghi đè điểm số.
 
 ## 7. Màn chắn tại cổng
 
@@ -239,14 +257,18 @@ Cứ 5 round có một sự kiện gây hại, xảy ra ngay sau action hoặc l
 | Bóng học sinh | 1 | 5 | 1 |
 | Hình nhân bụi phấn | 2 | 3 | 1 |
 | Thứ trong tủ | 3 | 4 | 1 |
+| Chuột Đêm (chờ ở Phòng thí nghiệm hóa) | 1 | 4 | 1 |
 
 | Vũ khí | Sát thương | Cộng khi đánh |
 |---|---|---|
 | Tay không (khi chưa có vũ khí) | 1 | 0 |
 | Gậy phòng thân | 2 | +1 Strength |
 | Xà beng | 3 | 0 |
+| Chai axit (ném, dùng một lần) | 2 | Luôn trúng, không cần test |
 
-- Trận đánh kéo dài tới khi quái chết, bị đẩy đi, hoặc Main chết. Cả trận không tốn thêm round. Không dùng được thuốc giữa trận.
+- Quái ở trong phòng nào thì chặn phòng đó: Main không thể khám phá hay làm gì khác, chỉ có thể đánh, đẩy nó đi, hoặc chạy. Điều này áp dụng cho cả quái sống sẵn ở đó, quái bị đẩy tới và quái bị bỏ lại khi chạy; bước vào phòng là gặp ngay.
+- Trận đánh kéo dài tới khi quái chết, bị đẩy đi, Main chạy, hoặc Main chết. Đánh và đẩy không tốn thêm round. Không dùng được thuốc giữa trận.
+- **Chạy khỏi phòng:** Main chọn một phòng kề bên, tốn 1 round như di chuyển, không mất HP. Quái ở lại phòng cũ với vết thương hiện có.
 - **Đánh:** Strength test; đạt thì quái mất máu theo vũ khí. Quái còn sống sau lượt của Main thì đánh trả, Main mất 1 HP. Quái chết không quay lại trong run đó, và sự kiện kế tiếp bị bỏ qua.
 - **Đẩy đi chỗ khác:** Strength test độ khó 4, vũ khí không giúp gì. Đạt thì quái sang một phòng kề bên, giữ nguyên vết thương và chờ ở đó. Trượt thì Main mất 1 HP.
 - Khi đánh quái, chỉ tính Strength gốc và điểm cộng của vũ khí đang chọn. Điểm +1/+2 Strength của gậy và xà beng trong inventory chỉ dùng cho các test khác.
@@ -255,12 +277,12 @@ Cứ 5 round có một sự kiện gây hại, xảy ra ngay sau action hoặc l
 
 **Sách gây hại:** đọc truyện đô thị (độ khó 5), nhật ký học sinh (6) và tài liệu nghi thức (5) luôn cho manh mối, sau đó phải qua một Willpower test để tránh mất 1 HP vì sát thương tinh thần.
 
-**Thuốc hồi phục:** dùng từ Inventory, hồi 1 HP mỗi liều, không tốn round.
+**Thuốc hồi phục và Bông băng:** dùng từ Inventory, hồi 1 HP mỗi món, không tốn round.
 
 ## 8. Thời gian, cái chết và vòng lặp
 
 - Mỗi run có tối đa 20 round; một round tương đương khoảng ba phút, tổng cộng một giờ.
-- Mọi action đều tốn 1 round, kể cả đọc tài liệu và hoàn thành nghi thức. Mỗi lần di chuyển qua MAP cũng tốn 1 round. Lời thoại, mở giao diện và dùng thuốc không tốn round.
+- Trừ **Nhìn quanh**, mọi action đều tốn 1 round, kể cả đọc tài liệu và hoàn thành nghi thức. Mỗi lần di chuyển qua MAP cũng tốn 1 round. Lời thoại, mở giao diện và dùng thuốc không tốn round.
 - HP hoặc số round còn lại về 0 đều làm Main chết. Không có chỉ số Spirit.
 - Đi tới cổng trước khi hoàn tất nghi thức không làm Main chết; màn chắn chỉ giữ cậu lại.
 - Khi chết, Death Count tăng một lần. Respawn ở phòng học ban đầu, khôi phục HP/stats/inventory và trạng thái gameplay ban đầu, đồng thời reset thời gian về mức tối đa.
@@ -357,7 +379,7 @@ Composite này chỉ là hướng dẫn bố trí layer sau khi có background v
 
 ### 12.11. Quy tắc quản lý asset
 
-- Chín background nằm trong `game/assets/images/backgrounds/`. Hiện tất cả là **ảnh tạm** (có chữ "ẢNH TẠM" ở góc); thay bằng cách ghi đè file PNG cùng tên. Sprite và composite chưa có file.
+- Chín background chính thức nằm trong `game/assets/images/backgrounds/`; sprite Thanh và người phụ nữ ở Cục nằm trong `characters/`. Phong cách đã chốt: flat vector hình khối, trường học Việt Nam cũ, không có người hay quái trong background. Các prompt ở 12.1–12.13 là bản cũ (phong cách vẽ tay, trường Nhật), chỉ để tham khảo.
 - Khung thoại che khoảng 1/4 phía dưới, HUD che góc trên bên trái: không đặt chi tiết quan trọng ở đó. Ảnh khác tỷ lệ 16:9 sẽ bị cắt bớt mép.
 - Background là layer riêng, không chứa ma nữ. Sprite ma là PNG alpha độc lập; hiện chưa dùng ở địa điểm nào.
 - Không sử dụng sprite hoặc composite ma nữ ở các địa điểm khác.

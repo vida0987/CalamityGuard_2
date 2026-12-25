@@ -1,3 +1,6 @@
+# Where the player runs to; the label that started the encounter does the actual move.
+default flee_destination = None
+
 init -10 python:
     HAZARD_REGISTRY = {}
     UNARMED = {"name": "tay không", "damage": 1, "hit_bonus": 0}
@@ -33,12 +36,32 @@ init -10 python:
         if "next_hazard_round" not in ensure_scenario_state(current_scenario_id)["temporary"]:
             schedule_next_hazard()
 
-    def is_hazard_due():
+    def hazards_active():
         config_data = get_hazard_config() if current_scenario_id else None
         if not config_data or is_dead():
             return False
         disabled_when = config_data.get("disabled_when")
-        if disabled_when and event_conditions_met(disabled_when):
+        return not (disabled_when and event_conditions_met(disabled_when))
+
+    def get_waiting_monster():
+        # The living monster in this location, if any: one that lives here, was pushed here,
+        # or was left here when the player ran. It blocks the location until dealt with.
+        if not hazards_active():
+            return None
+        moved = ensure_scenario_state(current_scenario_id)["temporary"].get("moved_hazards", {})
+        entry_hazard = get_location(current_location_id).get("entry_hazard")
+        if entry_hazard and entry_hazard not in moved and not is_hazard_defeated(entry_hazard):
+            return entry_hazard
+        for hazard_id, location_id in moved.items():
+            if location_id == current_location_id and not is_hazard_defeated(hazard_id):
+                return hazard_id
+        return None
+
+    def is_hazard_defeated(hazard_id):
+        return hazard_id in ensure_scenario_state(current_scenario_id)["temporary"].get("defeated_hazards", [])
+
+    def is_hazard_due():
+        if not hazards_active():
             return False
         state = ensure_scenario_state(current_scenario_id)["temporary"]
         return time_state["round_index"] >= state.get("next_hazard_round", float("inf"))
@@ -91,6 +114,13 @@ init -10 python:
         ]
         return weapons or [dict(UNARMED)]
 
+    def get_throwables():
+        return [
+            dict(get_item(entry["id"])["throwable"], item_id=entry["id"], name=get_item(entry["id"])["name"], quantity=entry["quantity"])
+            for entry in get_inventory()
+            if get_item(entry["id"]) and get_item(entry["id"]).get("throwable")
+        ]
+
     def get_monster_health(monster_id):
         state = ensure_scenario_state(current_scenario_id)["temporary"]
         return state.get("monster_health", {}).get(monster_id, get_monster(monster_id)["health"])
@@ -107,22 +137,49 @@ init -10 python:
             )
             for weapon in get_weapons()
         ]
+        for throwable in get_throwables():
+            options.append((
+                "Ném %s: %d sát thương, luôn trúng (còn %d)" % (
+                    throwable["name"], throwable["damage"], throwable["quantity"],
+                ),
+                throwable,
+            ))
         options.append((
             "Đẩy đi chỗ khác (Strength %d / độ khó %d)" % (
                 strength, get_stat_test(monster["push_test_id"])["difficulty"],
             ),
             "push",
         ))
+        options.append(("Chạy khỏi phòng (tốn 1 lượt)", "flee"))
         return options
 
-    def resolve_monster_turn(hazard, choice):
-        # One exchange. Returns {"text", "ended"}; the monster hits back unless it is dead or gone.
+    def flee_from_monster(hazard, destination):
+        # The monster stays behind, wounds included.
+        global flee_destination
+        state = ensure_scenario_state(current_scenario_id)["temporary"]
+        state["moved_hazards"] = dict(state.get("moved_hazards", {}), **{hazard["id"]: current_location_id})
+        flee_destination = destination
+
+    def draw_monster_turn(hazard, choice):
+        # The test behind the player's move, or None for a throw, which always hits.
+        monster = get_monster(hazard["monster_id"])
+        if choice == "push":
+            return run_stat_test(monster["push_test_id"], stat_value=get_fight_strength())
+        if "item_id" in choice:
+            return None
+        bonuses = []
+        if choice["hit_bonus"]:
+            bonuses = [{"value": choice["hit_bonus"], "label": choice["name"]}]
+        return run_stat_test(monster["test_id"], stat_value=get_fight_strength(), extra_bonuses=bonuses)
+
+    def resolve_monster_turn(hazard, choice, result):
+        # Applies one exchange, given the result of draw_monster_turn. Returns {"text", "ended"};
+        # the monster hits back unless it is dead or gone.
         monster = get_monster(hazard["monster_id"])
         state = ensure_scenario_state(current_scenario_id)["temporary"]
 
         if choice == "push":
-            result = run_stat_test(monster["push_test_id"], stat_value=get_fight_strength())
-            lines = [describe_stat_test_result(result)]
+            lines = []
             if result["success"]:
                 destination = renpy.random.choice(get_location_navigation())
                 state["moved_hazards"] = dict(state.get("moved_hazards", {}), **{hazard["id"]: destination})
@@ -132,13 +189,14 @@ init -10 python:
                 return {"text": "\n".join(lines), "ended": True}
             action_text = "Bạn xô nó, nhưng nó không nhúc nhích."
         else:
-            bonuses = []
-            if choice["hit_bonus"]:
-                bonuses = [{"value": choice["hit_bonus"], "label": choice["name"]}]
-            result = run_stat_test(monster["test_id"], stat_value=get_fight_strength(), extra_bonuses=bonuses)
-            lines = [describe_stat_test_result(result)]
+            if "item_id" in choice:
+                hit = remove_item(choice["item_id"], 1)
+                lines = [choice["text"]]
+            else:
+                hit = result["success"]
+                lines = []
             action_text = "Bạn đánh trượt."
-            if result["success"]:
+            if hit:
                 health = max(0, get_monster_health(monster["id"]) - choice["damage"])
                 state["monster_health"] = dict(state.get("monster_health", {}), **{monster["id"]: health})
                 if health == 0:
@@ -156,7 +214,20 @@ label run_random_hazard:
     if random_hazard_id is not None:
         call run_hazard(random_hazard_id) from _call_run_random_hazard
     # Killing a monster also skips the next event.
-    $ schedule_next_hazard(2 if random_hazard_id in ensure_scenario_state(current_scenario_id)["temporary"].get("defeated_hazards", []) else 1)
+    $ schedule_next_hazard(2 if is_hazard_defeated(random_hazard_id) else 1)
+    return
+
+label run_waiting_monsters:
+    # Meets every monster in this location. Ends early when the player dies or runs.
+    $ waiting_monster_id = get_waiting_monster()
+    while waiting_monster_id is not None and not is_dead() and flee_destination is None:
+        call run_hazard(waiting_monster_id) from _call_run_waiting_monster
+        if is_hazard_defeated(waiting_monster_id):
+            $ schedule_next_hazard(2)
+        elif is_hazard_due():
+            # The encounter takes the place of a random event due on arrival.
+            $ schedule_next_hazard()
+        $ waiting_monster_id = get_waiting_monster()
     return
 
 label run_hazard(hazard_id):
@@ -180,12 +251,13 @@ label run_test_event(hazard):
     $ event_note = "%s %d  |  Độ khó %d  |  Thất bại: mất %d HP" % (event_test["type"].capitalize(), get_effective_character_stats("player")[event_test["type"]], event_test["difficulty"], hazard["damage"])
     call screen event_window(hazard, hazard["text"], [("Làm bài test", True)], note=event_note)
     $ test_result = run_stat_test(hazard["test_id"])
+    call show_card_draw(test_result) from _call_event_show_card_draw
     if test_result["success"]:
         $ event_text = hazard["resist_text"]
     else:
         $ damage_taken = take_damage(hazard["damage"])
         $ event_text = "%s Bạn mất %d HP." % (hazard["fail_text"], damage_taken)
-    call screen event_window(hazard, describe_stat_test_result(test_result) + "\n" + event_text, [("Tiếp tục", True)])
+    call screen event_window(hazard, event_text, [("Tiếp tục", True)])
     return
 
 label run_monster_encounter(hazard):
@@ -195,17 +267,27 @@ label run_monster_encounter(hazard):
         $ event_text = "Nó đã tìm thấy bạn. Những vết thương cũ vẫn còn đó.\n" + event_text
     while True:
         call screen event_window(hazard, event_text, get_monster_options(monster), note="Nếu nó còn sống sau lượt của bạn, nó sẽ đánh trả: mất %d HP." % monster["damage"], monster=monster)
-        $ monster_turn = resolve_monster_turn(hazard, _return)
-        $ event_text = monster_turn["text"]
-        if monster_turn["ended"]:
-            call screen event_window(hazard, event_text, [("Tiếp tục", True)], monster=monster)
-            return
+        if _return == "flee":
+            call screen event_window(hazard, "Chạy đi đâu? Nó sẽ ở lại phòng này, và chờ.", [(get_location(location_id)["name"], location_id) for location_id in get_location_navigation()] + [("Quay lại", False)], monster=monster, columns=2)
+            if _return:
+                $ flee_from_monster(hazard, _return)
+                return
+        else:
+            $ monster_choice = _return
+            $ test_result = draw_monster_turn(hazard, monster_choice)
+            if test_result is not None:
+                call show_card_draw(test_result) from _call_monster_show_card_draw
+            $ monster_turn = resolve_monster_turn(hazard, monster_choice, test_result)
+            $ event_text = monster_turn["text"]
+            if monster_turn["ended"]:
+                call screen event_window(hazard, event_text, [("Tiếp tục", True)], monster=monster)
+                return
 
 label run_mental_strain(hazard):
     $ hazard_text = hazard["text"]
     "[hazard_text]"
     $ test_result = run_stat_test(hazard["test_id"])
-    "[describe_stat_test_result(test_result)]"
+    call show_card_draw(test_result) from _call_strain_show_card_draw
     if test_result["success"]:
         $ hazard_text = hazard["resist_text"]
         "[hazard_text]"

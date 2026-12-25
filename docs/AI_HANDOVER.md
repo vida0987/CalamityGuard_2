@@ -22,7 +22,7 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 - Make narrow changes that preserve the existing modular architecture. Do not rebuild unrelated systems.
 - There is no Spirit stat, and the female ghost does not move or fight. On 2026-12-23 the user asked for random monsters, combat and mental damage; these use HP and are separate from the ghost.
 - The user wants the successful escape to be a deliberate **“Chạy ra khỏi trường”** action at the gate after completing the ritual, not an automatic ending merely from entering the gate.
-- `game/assets/images/backgrounds/` holds nine placeholder backgrounds (drawn shapes marked "ẢNH TẠM"), not final art. The Story Bible (section 12) has the prompts for the real ones.
+- `game/assets/images/backgrounds/` holds the final backgrounds of The Last Bell, made by the user with ChatGPT (flat vector style). `monsters/` (transparent sprites), `events/` and `characters/` come from the same chat.
 
 ## 3. Game concept and current intended gameplay
 
@@ -47,8 +47,8 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - Stat check definitions are in `game/scenarios/opening/tests.rpy`.
 - `run_stat_test()` draws one random card from the configured weighted card pool, may process extra draws, applies card effects, and compares `stat + modifiers` to the test difficulty unless a card forces success/failure.
-- Opening action labels now show `describe_stat_test_result(test_result)`, which reports the test outcome, numeric score vs difficulty, margin by which it passed/failed, and names of the drawn cards. For auto-success/auto-failure, it identifies the override and still reports the numeric margin.
-- Card names/descriptions were localized to Vietnamese in the test card registrations.
+- After `run_stat_test()`, call the label `show_card_draw(result)` before anything that gives the result away (HP changes, story text). It plays the draw animation (`game/screens/gameplay/card_draw.rpy`), then shows outcome and score. Fights split this into `draw_monster_turn` and `resolve_monster_turn`.
+- Cards live in `game/systems/event/test_cards.json`, a list: `id`, `quantity` (copies in the starting deck; 0 = defined but not in it), `color`, optional `icon` (`game/assets/images/ui/cards/<icon>.svg`), `description` (guide text) and `effects`. Cards have no name; the number on the face comes from `test_modifier`. The file is checked at startup.
 - **Potential design question:** the current draw helper selects a card from pool weights but does not decrement the pool quantity. If the design expects a finite deck with cards removed after drawing, confirm with the user before changing this behavior.
 
 ## 4. Architecture and file map
@@ -64,7 +64,7 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 - `game/screens/core/game_over.rpy`: death reason, Death Count, Respawn and Main Menu buttons.
 - `game/screens/core/scenario_ending.rpy`: reusable ending panel with a return-to-scenario-selection button.
 - `game/screens/location/location_base.rpy`: location navigation. Navigation calls `enter_location_flow`.
-- `game/screens/location/location_intro.rpy`: paginated location intro.
+- `game/screens/location/location_intro.rpy`: paginated location intro; any click outside a button goes to the next page or closes it. "Nhìn quanh" in `action_menu.rpy` reopens it for free in every location (it is a menu button, not a registered action).
 
 ### Core systems
 
@@ -88,7 +88,8 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - `game/scenarios/opening/scenario_config.rpy`: The Last Bell configuration (20 rounds, start location, HP/stats/inventory).
 - `game/scenarios/opening/characters.rpy`: player character profile.
-- `game/scenarios/opening/scenario_data.rpy`: opening items, clues and other scenario data.
+- `game/scenarios/opening/items.json`: every item of The Last Bell. Required: `name`, `description`, `image` (a file in `game/assets/images/items/`), `item_type` (`key_item`, `consumable`, `equipment`, `passive`). Optional: `stackable`, `max_stack`, `effects` (`heal`, or `stat_bonus` with `stat`), `weapon` (`damage`, `hit_bonus`), `throwable` (`damage`, `text`), `enabled`. `load_items` checks the file at startup and stops with the item and field at fault. The key is the item id used by actions and saves: do not rename it.
+- `game/scenarios/opening/scenario_data.rpy`: loads `items.json`; clues and other scenario data.
 - `game/scenarios/opening/locations.rpy`: seven locations and navigation/actions.
 - `game/scenarios/opening/actions.rpy`: registered action metadata, conditions, and handler labels.
 - `game/scenarios/opening/tests.rpy`: opening stat-test definitions.
@@ -127,7 +128,7 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - `advance_round(round_token)` is the central round-advance path; duplicate token calls do not deduct another round.
 - Rendering/dialogue does not itself advance time.
-- Every location action consumes a round, including reading and completing the ritual. Moving through MAP also costs one round (`travel_to_location` in `opening.rpy`); spawning in the first room does not. The escape action jumps to the ending before its round is counted.
+- Every registered location action consumes a round, including reading and completing the ritual. The map (`location_base.rpy`) draws a round button per location at its `map_pos` with its `map_icon` (`assets/images/ui/map/*.svg`) and a line per `navigation` link, over `school_map.png` (made with ChatGPT; rooms are drawn where the buttons sit). A new location needs both fields. Moving through MAP also costs one round (`travel_to_location` in `opening.rpy`); spawning in the first room does not. The escape action jumps to the ending before its round is counted.
 
 ### Prologue and test guide
 
@@ -139,9 +140,12 @@ There is no README at the repository root or under `game/`. `project.json` is Re
 
 - `game/systems/event/hazard_manager.rpy` holds the generic logic, `game/screens/gameplay/event_window.rpy` the window, and `game/scenarios/opening/hazards.rpy` the monsters, events and harmful books.
 - `random_hazards` in `scenario_config.rpy` sets the interval (5 rounds), one event list per location (`pools`), the `default_pool` for all other locations, and when events stop.
-- To add an event: register it in `hazards.rpy` (types `test`, `direct`, `monster`), then add its id to a list in `pools`. Its picture is `game/assets/images/events/<id>.png`; a placeholder shows while the file is missing.
+- To add an event: register it in `hazards.rpy` (types `test`, `direct`, `monster`), then add its id to a list in `pools`. Its picture is `game/assets/images/events/<id>.png`; a placeholder shows while the file is missing. Monsters use `sprite` instead, shown over the current room and framed by `sprite_view` (width, height, top offset).
 - `run_location_action` and `travel_to_location` trigger a due event after the round is counted. Timer, used events, monster health, defeated and pushed monsters all live in the scenario's temporary state, so respawn resets them.
 - Weapons are items with `weapon: {"damage", "hit_bonus"}`. Fights use the player's Strength without item bonuses plus the chosen weapon's `hit_bonus`; the rules are in section 7.2 of the Story Bible.
+- A living monster blocks its location (`get_waiting_monster`): one set as the location's `entry_hazard`, pushed there, or left there when the player ran. `travel_to_location` runs `run_waiting_monsters` before the location intro, and this replaces a random event due on arrival. Running sets `flee_destination`; `finish_fleeing` then does the move.
+- A monster's optional `sprite` (file in `game/assets/images/monsters/`) is drawn over the current background in the event window.
+- Items with `throwable: {"damage", "text"}` always hit and are used up.
 - Items with a `heal` effect can be used from the inventory, but not while the event window is open.
 
 ## 6. Worktree and change status (important)
@@ -162,7 +166,7 @@ Recent behavior added/changed during the current work sequence:
 - Ghost movement/combat and Spirit mechanics were removed from the scenario flow; the ghost is only known through documents; the gate has a barrier instead.
 - A new conditional escape action is registered and attached to the gate.
 - An ending screen now returns to scenario selection after the ending.
-- Test narration reports drawn card(s), score, difficulty, and margin.
+- The card screen reports drawn card(s), score, difficulty, and margin.
 
 ## 7. Known issues, risks, and follow-up checks
 
@@ -171,7 +175,7 @@ Recent behavior added/changed during the current work sequence:
 3. **Ending needs a user playthrough:** Verify the exact path: gather three fragments + coin → complete ritual in initial classroom → visit gate → see “Chạy ra khỏi trường” → choose it → ending → scenario selection. Also verify visiting the gate before the ritual shows the barrier.
 4. **Save migration needs real save validation:** migration removes old inventory items and trims the initial inventory snapshot. Verify this against an older save if one is available; do not delete user saves.
 5. **Finite deck semantics are unsettled:** `draw_random_test_card()` uses weighted pool entries but does not consume them. Ask whether the pool is meant to be finite or replacement-based before altering it.
-6. **Visual assets are placeholders:** replace the files in `game/assets/images/backgrounds/` with PNGs of the same name. `register_background` scales any size to cover the screen and shows black if a file is missing; `enter_location_flow` shows the picture named in the location's `background`. There are no character sprites.
+6. **Visual assets:** `register_background` scales any size to cover the screen and shows black if a file is missing; `enter_location_flow` shows the picture named in the location's `background`. Character sprites (`characters/thanh.png`, `characters/woman.png`) are declared at the top of `opening.rpy`. Event pictures and a frightened Thanh are still missing.
 7. **Stale story text may remain:** the Story Bible has been updated for three fragments and the new gate flow, but scan for old four-fragment/Spirit/combat descriptions if narrative documentation is edited further.
 8. **Old runtime files exist:** repository root contains `errors.txt`, `log.txt`, and `traceback.txt`. They were not examined for this handover; inspect only if relevant to a reported runtime error.
 
@@ -192,7 +196,7 @@ Recent behavior added/changed during the current work sequence:
 - three-fragment ritual flow and death/respawn rules;
 - image prompts for each environment and a separate ghost sprite/composite reference.
 
-Only the placeholder backgrounds exist. Do not describe them as final art, and do not claim sprites or other images exist until files are added.
+Do not claim that other images exist until their files are added.
 
 ## 10. Suggested safe first steps for the next AI
 

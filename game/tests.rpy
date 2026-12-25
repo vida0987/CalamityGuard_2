@@ -143,7 +143,7 @@ init python:
         assert not get_action_test_requirement(library)["hint"]
         result = run_stat_test("opening_fragment_2_test")
         assert result["final_score"] == 5 + 2 + result["total_modifier"]
-        assert "Tài liệu nghi thức" in describe_stat_test_result(result)
+        assert "Tài liệu nghi thức" in describe_test_score(result)
 
         assert not get_active_test_bonuses(get_stat_test("opening_fragment_1_test"))
         mark_permanent_progress("memories", "ritual_invitation")
@@ -212,6 +212,26 @@ init python:
         assert [(w["damage"], w["hit_bonus"]) for w in get_weapons()] == [(2, 1), (3, 0)]
         assert get_fight_strength() == 4
 
+        # The rat waits in the lab until it is dead or elsewhere, and leaves once the ritual is done.
+        assert get_waiting_monster() is None
+        assert enter_location("opening_lab")
+        assert get_waiting_monster() == "opening_night_rat"
+        state["moved_hazards"] = {"opening_night_rat": "opening_infirmary"}
+        assert get_waiting_monster() is None
+        state["moved_hazards"] = {"opening_night_rat": "opening_lab"}
+        assert get_waiting_monster() == "opening_night_rat"
+        state["defeated_hazards"] = ["opening_night_rat"]
+        assert get_waiting_monster() is None
+        state.pop("defeated_hazards")
+        state.pop("moved_hazards")
+        mark_opening_ritual_completed()
+        assert get_waiting_monster() is None
+        state.pop("opening_ritual_completed")
+        assert enter_location("opening_location")
+
+        assert add_item("bandage") and take_damage(1) == 1
+        assert use_item("bandage") and get_hp() == 5 and not has_item("bandage")
+
         assert add_item("healing_medicine", 2)
         assert not use_item("healing_medicine")
         assert take_damage(2) == 2
@@ -221,13 +241,27 @@ init python:
         assert reset_time()
         return True
 
+    def get_items_error(source):
+        try:
+            parse_items(source, "x.json")
+        except Exception as error:
+            return str(error)
+        return None
+
+    def get_cards_error(source):
+        try:
+            parse_test_cards(source, "x.json")
+        except Exception as error:
+            return str(error)
+        return None
+
     def set_up_event_test(card_id, monster_id=None, items=()):
         # A fixed card makes the result predictable. The event is due after the next action;
         # a monster is placed in the current room the same way as one that was pushed there.
         global test_card_pool
         test_card_pool = {card_id: 1}
         profile = get_character_profile("player")
-        profile["items"] = [entry for entry in profile["items"] if entry["id"] not in ("guard_club", "crowbar")]
+        profile["items"] = [entry for entry in profile["items"] if entry["id"] not in ("guard_club", "crowbar", "acid_bottle")]
         for item_id in items:
             add_item(item_id)
         reset_time()
@@ -272,32 +306,62 @@ testsuite default:
         click "Tiếp theo"
         click "Đã hiểu"
         advance until screen "choice"
+        assert eval renpy.showing("thanh")
         click "Giữ chặt đồng xu"
+        advance until eval renpy.showing("thanh scared")
         advance until screen "location_intro_screen"
         assert eval persistent.opening_prologue_seen
         assert eval renpy.get_attributes("bg") == ("opening_classroom",)
         assert eval get_remaining_rounds() == get_max_rounds()
-        click id "location_intro_continue"
+        click id "location_intro_window"
         assert eval current_scenario_id == "opening"
         assert eval renpy.get_screen("location_intro_screen") is None
         assert eval renpy.get_screen("scenario_selection") is None
         assert eval renpy.get_screen("main_menu") is None
 
-    testcase location_intro_back_navigation:
-        description "Back changes the intro page without exposing the main menu."
+    testcase location_intro_pages:
+        description "Each click shows the next page of the description, and the last click closes it."
         $ _test.timeout = 20.0
-        $ location_intro_page = 1
-        $ renpy.show_screen("location_intro_screen", "Test location", ["First page", "Second page"], True)
+        $ location_intro_page = 0
+        $ renpy.show_screen("location_intro_screen", "Test location", ["First page", "Second page"])
         $ renpy.restart_interaction()
         advance until screen "location_intro_screen"
-        click id "location_intro_back"
-        assert eval location_intro_page == 0
+        click pos (900, 300)
+        pause 0.2
+        assert eval location_intro_page == 1
         assert eval renpy.get_screen("location_intro_screen") is not None
-        assert eval renpy.get_screen("main_menu") is None
-        click "Next →"
-        click id "location_intro_continue"
+        click id "location_intro_window"
+        pause 0.2
         assert eval renpy.get_screen("location_intro_screen") is None
         assert eval renpy.get_screen("main_menu") is None
+
+    testcase look_around_is_free:
+        description "Looking around shows the description again without using a round or causing an event."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success", "opening_locker_crawler")
+        $ get_opening_temporary_state()["moved_hazards"] = {}
+        $ rounds_before = get_remaining_rounds()
+        assert eval renpy.get_screen("location_intro_screen") is None
+        click "ACTIONS"
+        click "Nhìn quanh"
+        pause 0.2
+        assert eval renpy.get_screen("action_menu") is None
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is not None
+        assert eval get_remaining_rounds() == rounds_before
+        assert eval active_interaction is None
+        # Buttons still work while the description is open, and it is not opened twice.
+        click "ACTIONS"
+        click "Nhìn quanh"
+        pause 0.2
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is not None
+        click pos (900, 300)
+        pause 0.2
+        assert eval renpy.get_screen("location_intro_screen") is None
+        assert eval renpy.get_screen("event_window") is None
+        assert eval get_remaining_rounds() == rounds_before
+        assert eval renpy.get_statement_name() == "pause"
+        $ get_opening_temporary_state().pop("next_hazard_round")
+        $ reset_test_card_pool()
 
     testcase test_help_navigation:
         description "The test guide can be reopened from the HUD."
@@ -316,12 +380,154 @@ testsuite default:
                 assert renpy.loadable("assets/images/backgrounds/%s_bg.png" % location["background"]), location_id
         click "MAP"
         click "Thư viện"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         assert eval renpy.get_attributes("bg") == ("opening_library",)
         click "MAP"
         click "Phòng học ban đầu"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         assert eval renpy.get_attributes("bg") == ("opening_classroom",)
+
+    testcase school_map:
+        description "Every room is on the map, links work both ways, and only linked rooms can be clicked."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success")
+        $ get_opening_temporary_state()["next_hazard_round"] = 9
+        assert eval renpy.loadable("assets/images/ui/map/school_map.png")
+        assert eval [i for i, l in LOCATION_REGISTRY.items() if not renpy.loadable("assets/images/ui/map/" + l.get("map_icon", "") + ".svg") or "map_pos" not in l] == []
+        assert eval [(a, b) for a in LOCATION_REGISTRY for b in get_location_navigation(a) if a not in get_location_navigation(b)] == []
+        assert eval len(get_map_edges()) == 19
+        click "MAP"
+        click "Thư viện"
+        click id "location_intro_window"
+        click "MAP"
+        advance until screen "location_screen"
+        assert eval "opening_gate" not in get_location_navigation()
+        click "×"
+        assert eval renpy.get_screen("location_screen") is None
+        assert eval current_location_id == "opening_library"
+        assert eval get_remaining_rounds() == 19
+        click "MAP"
+        click "Phòng học ban đầu"
+        click id "location_intro_window"
+
+    testcase map_hides_location_intro:
+        description "The room description disappears while the map is open and returns however the map is closed."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success")
+        $ get_opening_temporary_state()["next_hazard_round"] = 9
+        click "MAP"
+        click "Cổng trường"
+        advance until screen "location_intro_screen"
+        pause 0.2
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is not None
+        click "MAP"
+        pause 0.2
+        assert eval renpy.get_screen("location_screen") is not None
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is None
+        click "×"
+        pause 0.2
+        assert eval renpy.get_screen("location_screen") is None
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is not None
+        click "MAP"
+        pause 0.2
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is None
+        keysym "K_ESCAPE"
+        pause 0.2
+        assert eval renpy.get_screen("location_screen") is None
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is not None
+        click "MAP"
+        click "Phòng bảo vệ"
+        pause 0.5
+        assert eval current_location_id == "opening_guard"
+        assert eval renpy.get_displayable("location_intro_screen", "location_intro_window") is not None
+        click id "location_intro_window"
+        pause 0.5
+        assert eval renpy.get_screen("location_intro_screen") is None
+        assert eval renpy.get_screen("say") is None
+        assert eval renpy.get_statement_name() == "pause"
+        assert eval get_remaining_rounds() == 18
+        # Leaving the gate and coming back with every description still open shows the barrier once.
+        click "MAP"
+        click "Cổng trường"
+        pause 0.5
+        click "MAP"
+        click "Phòng bảo vệ"
+        pause 0.5
+        click "MAP"
+        click "Cổng trường"
+        pause 0.5
+        click id "location_intro_window"
+        pause 0.5
+        assert eval renpy.get_screen("say") is not None
+        advance until eval renpy.get_statement_name() == "pause"
+        assert eval current_location_id == "opening_gate"
+        assert eval get_opening_temporary_state()["barrier_seen"]
+        assert eval not any("Màn chắn vẫn ở đó" in entry.what for entry in _history_list[-4:])
+        assert eval get_remaining_rounds() == 15
+        click "MAP"
+        click "Phòng học ban đầu"
+        click id "location_intro_window"
+
+    testcase items_file:
+        description "Items come from items.json, each with its picture, and mistakes in the file are reported."
+        assert eval len(ITEM_REGISTRY) == 10
+        assert eval [i for i, d in ITEM_REGISTRY.items() if not renpy.loadable(d["image"])] == []
+        assert eval get_item("crowbar")["weapon"] == {"damage": 3, "hit_bonus": 0}
+        assert eval get_items_error('{"a": {"name": "A"}}') == "x.json: vật phẩm 'a' thiếu 'description'."
+        assert eval "dòng 1" in get_items_error('{"a": }')
+        assert eval "hai lần" in get_items_error('{"a": {}, "a": {}}')
+        assert eval "mục lạ" in get_items_error('{"a": {"name": "A", "description": "A", "image": "a.png", "item_type": "passive", "dmg": 1}}')
+
+    testcase inventory_through_ui:
+        description "Items can be chosen in the bag, and medicine is used from it."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success", items=("guard_club", "crowbar", "acid_bottle"))
+        $ add_item("bandage")
+        $ add_item("healing_medicine", 2)
+        $ set_hp(3)
+        click "INVENTORY"
+        click id "bag_crowbar"
+        pause 0.2
+        assert eval renpy.get_displayable("inventory_screen", "bag_use") is None
+        click id "bag_bandage"
+        click id "bag_use"
+        pause 0.2
+        assert eval get_hp() == 4
+        assert eval not has_item("bandage")
+        click id "bag_healing_medicine"
+        click id "bag_use"
+        pause 0.2
+        assert eval get_hp() == 5
+        assert eval get_item_quantity("healing_medicine") == 1
+        assert eval not can_use_item("healing_medicine")
+        keysym "K_ESCAPE"
+        pause 0.2
+        assert eval renpy.get_screen("inventory_screen") is None
+        $ remove_item("healing_medicine")
+
+    testcase all_event_art_exists:
+        description "Every monster and random event has its picture."
+        assert eval [h for h, d in HAZARD_REGISTRY.items() if d["type"] == "monster" and not renpy.loadable("assets/images/monsters/" + str(get_monster(d["monster_id"]).get("sprite")))] == []
+        assert eval [h for h, d in HAZARD_REGISTRY.items() if d["type"] in ("test", "direct") and not renpy.loadable("assets/images/events/" + h + ".png")] == []
+
+    testcase empty_teachers_room:
+        description "The teachers' room can be visited and has nothing to do in it."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success")
+        $ get_opening_temporary_state()["next_hazard_round"] = 9
+        click "MAP"
+        click "Phòng giáo viên"
+        click id "location_intro_window"
+        assert eval renpy.get_attributes("bg") == ("teachers_room",)
+        assert eval get_location_actions() == []
+        click "ACTIONS"
+        advance until screen "action_menu"
+        $ renpy.hide_screen("action_menu")
+        $ renpy.restart_interaction()
+        click "MAP"
+        click "Phòng học ban đầu"
+        click id "location_intro_window"
+        assert eval get_remaining_rounds() == 18
 
     testcase journal_navigation:
         description "The journal opens from the HUD and closes again."
@@ -331,6 +537,53 @@ testsuite default:
         click "Close"
         assert eval renpy.get_screen("journal_screen") is None
         assert eval renpy.get_screen("gameplay_hud") is not None
+
+    testcase cards_file:
+        description "Cards come from test_cards.json, show their own number, and mistakes in the file are reported."
+        assert eval len(TEST_CARD_REGISTRY) == 9
+        assert eval INITIAL_TEST_CARD_POOL == {"modifier_0": 2, "modifier_plus_1": 2, "modifier_minus_1": 2, "auto_success": 1, "auto_failure": 1}
+        assert eval [get_card_symbol(get_test_card(i)) for i in ("modifier_0", "modifier_plus_1", "curse_3", "auto_success")] == ["0", "+1", "\u22123", ""]
+        assert eval [i for i, d in TEST_CARD_REGISTRY.items() if "icon" in d and not renpy.loadable("assets/images/ui/cards/" + d["icon"] + ".svg")] == []
+        assert eval [i for i, d in TEST_CARD_REGISTRY.items() if not d.get("icon") and not get_card_symbol(d)] == []
+        assert eval "thiếu 'quantity'" in get_cards_error('[{"id": "a"}]')
+        assert eval "danh sách" in get_cards_error('{}')
+        assert eval "bộ bài trống" in get_cards_error('[{"id": "a", "quantity": 0, "color": "#ffffff", "description": "", "effects": [{"type": "auto_success"}]}]')
+
+    testcase card_draw_through_ui:
+        description "The card is turned before HP changes, a click skips the animation, and it also plays to the end alone."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_failure", "opening_blotted_girl")
+        click "ACTIONS"
+        click "Kiểm tra bàn học"
+        advance until screen "event_window"
+        click "Làm bài test"
+        pause 0.3
+        assert eval renpy.get_screen("card_draw") is not None
+        assert eval not renpy.get_screen("card_draw").scope["done"]
+        assert eval get_hp() == 5
+        pause 1.8
+        assert eval renpy.get_screen("card_draw").scope["done"]
+        assert eval get_hp() == 5
+        click pos (640, 300)
+        advance until screen "event_window"
+        assert eval get_hp() == 4
+        click "Tiếp tục"
+        advance until eval active_interaction is None
+
+        $ set_up_event_test("draw_again", "opening_blotted_girl")
+        click "ACTIONS"
+        click "Kiểm tra bàn học"
+        advance until screen "event_window"
+        click "Làm bài test"
+        pause 0.3
+        assert eval len(renpy.get_screen("card_draw").scope["result"]["drawn_cards"]) == 4
+        click pos (640, 300)
+        pause 0.2
+        assert eval renpy.get_screen("card_draw").scope["done"]
+        click pos (640, 300)
+        advance until screen "event_window"
+        click "Tiếp tục"
+        advance until eval active_interaction is None
 
     testcase random_events_through_ui:
         description "A direct event always hurts, and a test event hurts only when the test fails."
@@ -349,6 +602,8 @@ testsuite default:
         click "Kiểm tra bàn học"
         advance until screen "event_window"
         click "Làm bài test"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 5
@@ -358,6 +613,8 @@ testsuite default:
         click "Kiểm tra bàn học"
         advance until screen "event_window"
         click "Làm bài test"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 4
@@ -370,6 +627,8 @@ testsuite default:
         click "Kiểm tra bàn học"
         advance until screen "event_window"
         click "tay không"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 5
@@ -382,10 +641,14 @@ testsuite default:
         click "Kiểm tra bàn học"
         advance until screen "event_window"
         click "Gậy phòng thân"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         pause 0.2
         assert eval get_monster_health("opening_locker_crawler") == 1
         assert eval get_hp() == 4
         click "Gậy phòng thân"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 4
@@ -396,6 +659,8 @@ testsuite default:
         click "Kiểm tra bàn học"
         advance until screen "event_window"
         click "Đẩy đi chỗ khác"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until eval active_interaction is None
         assert eval get_hp() == 5
@@ -409,19 +674,104 @@ testsuite default:
         click "Kiểm tra bàn học"
         advance until screen "event_window"
         click "Xà beng"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         pause 0.2
         assert eval get_hp() == 1
         click "Đẩy đi chỗ khác"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until screen "game_over"
         assert eval get_death_reason() == "hp_depleted"
         assert eval get_death_count() == previous_deaths + 1
         click "Respawn"
         advance until screen "location_intro_screen"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         assert eval get_hp() == 5
         assert eval not is_dead()
         assert eval "next_hazard_round" not in get_opening_temporary_state()
+
+    testcase lab_rat_through_ui:
+        description "The lab rat attacks on entry, acid always hits, and a cleared lab is safe."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_failure")
+        $ get_opening_temporary_state()["next_hazard_round"] = 9
+        click "MAP"
+        click "Phòng thí nghiệm hóa"
+        advance until screen "event_window"
+        assert eval renpy.get_screen("location_intro_screen") is None
+        click "Chạy khỏi phòng"
+        click "Quay lại"
+        assert eval get_hp() == 5
+        click "Chạy khỏi phòng"
+        click "Phòng y tế"
+        click id "location_intro_window"
+        assert eval current_location_id == "opening_infirmary"
+        assert eval get_hp() == 5
+        assert eval get_remaining_rounds() == 18
+        assert eval flee_destination is None
+        click "MAP"
+        click "Phòng thí nghiệm hóa"
+        advance until screen "event_window"
+        click "tay không"
+        advance until screen "card_draw"
+        advance until screen "event_window"
+        pause 0.2
+        assert eval get_hp() == 4
+        $ add_item("acid_bottle", 2)
+        click "Đẩy đi chỗ khác"
+        advance until screen "card_draw"
+        advance until screen "event_window"
+        pause 0.2
+        assert eval get_hp() == 3
+        click "Ném Chai axit"
+        click "Tiếp tục"
+        click id "location_intro_window"
+        advance until eval renpy.get_statement_name() == "pause"
+        assert eval get_hp() == 3
+        assert eval get_item_quantity("acid_bottle") == 1
+        assert eval is_hazard_defeated("opening_night_rat")
+        assert eval get_opening_temporary_state()["next_hazard_round"] == 13
+        click "ACTIONS"
+        click "Lấy chai axit"
+        advance until eval active_interaction is None
+        assert eval get_item_quantity("acid_bottle") == 3
+        click "MAP"
+        click "Phòng học ban đầu"
+        click id "location_intro_window"
+        click "MAP"
+        click "Phòng thí nghiệm hóa"
+        click id "location_intro_window"
+        assert eval renpy.get_screen("event_window") is None
+        click "MAP"
+        click "Phòng học ban đầu"
+        click id "location_intro_window"
+
+    testcase running_from_a_random_monster:
+        description "A monster met during an action can be escaped, and still blocks the room afterwards."
+        $ _test.timeout = 10.0
+        $ set_up_event_test("auto_success", "opening_locker_crawler")
+        click "ACTIONS"
+        click "Kiểm tra bàn học"
+        advance until screen "event_window"
+        click "Chạy khỏi phòng"
+        click "Thư viện"
+        click id "location_intro_window"
+        assert eval current_location_id == "opening_library"
+        assert eval active_interaction is None
+        assert eval get_remaining_rounds() == 18
+        click "MAP"
+        click "Phòng học ban đầu"
+        advance until screen "event_window"
+        click "Đẩy đi chỗ khác"
+        advance until screen "card_draw"
+        advance until screen "event_window"
+        click "Tiếp tục"
+        click id "location_intro_window"
+        assert eval current_location_id == "opening_location"
+        assert eval get_hp() == 5
+        assert eval get_waiting_monster() is None
 
     testcase travel_costs_a_round:
         description "Moving costs one round, can meet an event on arrival, and can use up the last round."
@@ -429,10 +779,12 @@ testsuite default:
         $ set_up_event_test("auto_success")
         click "MAP"
         click "Thư viện"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         advance until screen "event_window"
         assert eval get_remaining_rounds() == 19
         click "Làm bài test"
+        advance until screen "card_draw"
+        advance until screen "event_window"
         click "Tiếp tục"
         advance until eval renpy.get_statement_name() == "pause"
         assert eval current_location_id == "opening_library"
@@ -447,7 +799,7 @@ testsuite default:
         click "Respawn"
         advance until screen "location_intro_screen"
         assert eval get_remaining_rounds() == 20
-        click id "location_intro_continue"
+        click id "location_intro_window"
 
     testcase opening_barrier_to_ending:
         description "Plays the barrier, a wrong and a right coin choice, the ending, and a replay through the UI."
@@ -455,7 +807,7 @@ testsuite default:
         $ [add_item(item_id) for item_id in OPENING_RITUAL_FRAGMENT_IDS]
         click "MAP"
         click "Cổng trường"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         advance until eval renpy.get_statement_name() == "pause"
         assert eval not is_dead()
         assert eval current_location_id == "opening_gate"
@@ -464,7 +816,7 @@ testsuite default:
         assert eval get_remaining_rounds() == 19
         click "MAP"
         click "Phòng học ban đầu"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         click "ACTIONS"
         click "Ghép và hoàn thành nghi thức"
         advance until screen "choice"
@@ -481,9 +833,10 @@ testsuite default:
         assert eval get_remaining_rounds() == 15
         click "MAP"
         click "Cổng trường"
-        click id "location_intro_continue"
+        click id "location_intro_window"
         click "ACTIONS"
         click "Chạy ra khỏi trường"
+        advance until eval renpy.showing("woman")
         advance until screen "scenario_ending"
         click "Về chọn kịch bản"
         advance until screen "scenario_selection"

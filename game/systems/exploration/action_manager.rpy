@@ -207,7 +207,11 @@ label run_location_action(action_id):
     if interaction_owner and not action_cancelled and is_hazard_due():
         call run_random_hazard from _call_run_random_hazard_1
 
-    if interaction_owner and not is_dead():
+    if interaction_owner and flee_destination is not None:
+        # Running away leaves the room instead of returning to its description.
+        $ active_interaction = None
+        call finish_fleeing from _call_action_finish_fleeing
+    elif interaction_owner and not is_dead():
         $ complete_active_interaction()
 
     return

@@ -1,12 +1,6 @@
 init -10 python:
     TEST_CARD_REGISTRY = {}
-    INITIAL_TEST_CARD_POOL = {
-        "modifier_0": 2,
-        "modifier_plus_1": 2,
-        "modifier_minus_1": 2,
-        "auto_success": 1,
-        "auto_failure": 1,
-    }
+    INITIAL_TEST_CARD_POOL = {}  # filled from test_cards.json
     TEST_CARD_MAX_EXTRA_DRAWS = 3
 
 init -10 python:
@@ -18,7 +12,6 @@ init -10 python:
 
         card = dict(data)
         card["id"] = card_id
-        card.setdefault("name", card_id)
         card.setdefault("description", "")
         card.setdefault("effects", [])
         if not isinstance(card["effects"], list):
@@ -95,76 +88,72 @@ init -10 python:
             entries.extend([card_id] * quantity)
         return renpy.random.choice(entries)
 
-    def describe_test_card(card_id):
-        card = get_test_card(card_id)
-        if card is None:
-            return card_id
-        return card["name"]
+    TEST_CARD_FIELDS = {
+        "id": str,
+        "quantity": int,
+        "color": str,
+        "icon": str,
+        "description": str,
+        "effects": list,
+    }
+    TEST_CARD_EFFECT_TYPES = ("test_modifier", "hp_change", "auto_success", "auto_failure", "draw_again")
 
-    def describe_test_effects(applied_effects):
-        descriptions = []
-        for effect in applied_effects:
-            if not effect.get("applied"):
-                continue
-            effect_type = effect.get("type")
-            if effect_type == "test_modifier":
-                descriptions.append("Modifier %+d" % effect.get("value", 0))
-            elif effect_type == "hp_change":
-                descriptions.append("HP %d" % effect.get("value", 0))
-            elif effect_type == "auto_success":
-                descriptions.append("Automatic Success")
-            elif effect_type == "auto_failure":
-                descriptions.append("Automatic Failure")
-            elif effect_type == "draw_again":
-                descriptions.append("Draw Again")
-        return "; ".join(descriptions) if descriptions else "No effect"
+    def check_test_card_data(card):
+        # Returns the first mistake found in one card of the file, or None.
+        import re
+
+        def is_number(value):
+            return isinstance(value, int) and not isinstance(value, bool)
+
+        for field in ("id", "quantity", "color", "description", "effects"):
+            if field not in card:
+                return "thiếu '%s'" % field
+        for field, value in card.items():
+            if field not in TEST_CARD_FIELDS:
+                return "có mục lạ '%s'" % field
+            if not isinstance(value, TEST_CARD_FIELDS[field]) or (TEST_CARD_FIELDS[field] is int and not is_number(value)):
+                return "'%s' sai kiểu dữ liệu" % field
+        if card["quantity"] < 0:
+            return "'quantity' không được âm"
+        if not re.match(r"^#[0-9a-fA-F]{6}$", card["color"]):
+            return "'color' phải có dạng #rrggbb"
+        if not card["effects"]:
+            return "'effects' đang trống"
+        for effect in card["effects"]:
+            if not isinstance(effect, dict) or effect.get("type") not in TEST_CARD_EFFECT_TYPES:
+                return "'effects' cần 'type' là một trong: " + ", ".join(TEST_CARD_EFFECT_TYPES)
+            if not effect["type"].startswith("auto_") and not is_number(effect.get("value")):
+                return "'effects' loại %s cần 'value' là số nguyên" % effect["type"]
+        return None
+
+    def parse_test_cards(source, filename):
+        cards = parse_json(source, filename)
+        if not isinstance(cards, list) or not cards:
+            raise Exception("%s: phải là một danh sách [ ] chứa các lá bài." % filename)
+        for number, card in enumerate(cards, 1):
+            if not isinstance(card, dict):
+                raise Exception("%s: lá bài thứ %d phải là một khối { }." % (filename, number))
+            mistake = check_test_card_data(card)
+            if mistake:
+                raise Exception("%s: lá bài '%s' (thứ %d) %s." % (filename, card.get("id", "?"), number, mistake))
+        if not any(card["quantity"] for card in cards):
+            raise Exception("%s: bộ bài trống, cần ít nhất một lá có 'quantity' từ 1 trở lên." % filename)
+        return cards
+
+    def load_test_cards(filename):
+        for card in parse_test_cards(read_data_file(filename), filename):
+            if not register_test_card(card["id"], card):
+                raise Exception("%s: lá bài '%s' bị khai báo hai lần." % (filename, card["id"]))
+            if card["quantity"]:
+                INITIAL_TEST_CARD_POOL[card["id"]] = card["quantity"]
+
+    def get_card_symbol(card):
+        # The number on the card always comes from its effect, so the two cannot disagree.
+        modifiers = [effect["value"] for effect in card["effects"] if effect["type"] == "test_modifier"]
+        if not modifiers:
+            return ""
+        value = sum(modifiers)
+        return "0" if value == 0 else ("+%d" % value if value > 0 else "\u2212%d" % -value)
 
 init 0 python:
-    register_test_card("modifier_0", {
-        "name": "Trung tính",
-        "description": "Không thay đổi điểm bài test.",
-        "effects": [{"type": "test_modifier", "value": 0}],
-    })
-    register_test_card("modifier_plus_1", {
-        "name": "Thuận lợi",
-        "description": "Tăng điểm bài test thêm 1.",
-        "effects": [{"type": "test_modifier", "value": 1}],
-    })
-    register_test_card("modifier_minus_1", {
-        "name": "Bất lợi",
-        "description": "Giảm điểm bài test 1.",
-        "effects": [{"type": "test_modifier", "value": -1}],
-    })
-    register_test_card("auto_success", {
-        "name": "Thành công tự động",
-        "description": "Tự động vượt qua bài test.",
-        "effects": [{"type": "auto_success"}],
-    })
-    register_test_card("auto_failure", {
-        "name": "Thất bại tự động",
-        "description": "Tự động thất bại bài test.",
-        "effects": [{"type": "auto_failure"}],
-    })
-    register_test_card("curse_2", {
-        "name": "Lời nguyền -2",
-        "description": "Giảm điểm bài test 2.",
-        "effects": [{"type": "test_modifier", "value": -2}],
-    })
-    register_test_card("curse_3", {
-        "name": "Lời nguyền -3",
-        "description": "Giảm điểm bài test 3.",
-        "effects": [{"type": "test_modifier", "value": -3}],
-    })
-    register_test_card("blood_price", {
-        "name": "Cái giá bằng máu",
-        "description": "Giảm điểm bài test 3 và HP 1.",
-        "effects": [
-            {"type": "test_modifier", "value": -3},
-            {"type": "hp_change", "value": -1},
-        ],
-    })
-    register_test_card("draw_again", {
-        "name": "Rút thêm",
-        "description": "Rút thêm một lá bài.",
-        "effects": [{"type": "draw_again", "value": 1}],
-    })
+    load_test_cards("systems/event/test_cards.json")

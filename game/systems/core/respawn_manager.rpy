@@ -76,7 +76,6 @@ init -10 python:
             "action_menu",
             "location_screen",
             "inventory_screen",
-            "item_detail_screen",
             "journal_screen",
             "test_tutorial_screen",
             "npc_interaction_screen",

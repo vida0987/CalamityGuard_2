@@ -77,6 +77,10 @@ init -10 python:
         renpy.show_screen("location_intro_screen", location["name"], pages)
         return True
 
+    def review_location():
+        # Returns None so that, used as a button action, it does not end the current interaction.
+        show_location_intro_screen(current_location_id)
+
     def hide_location_intro_screen():
         renpy.hide_screen("location_intro_screen")
         return True

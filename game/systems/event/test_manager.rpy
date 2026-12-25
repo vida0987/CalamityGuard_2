@@ -3,53 +3,20 @@ init -10 python:
     VALID_TEST_STAT_TYPES = ("knowledge", "strength", "willpower")
 
 init -10 python:
-    def describe_stat_test_result(result):
-        if not result or not result.get("valid"):
-            return "Không thể hoàn thành bài kiểm tra."
+    def describe_test_outcome(result):
+        if result["automatic_override"]:
+            return "ĐẠT" if result["success"] else "KHÔNG ĐẠT"
+        if not result["success"]:
+            return "KHÔNG ĐẠT, thiếu %d điểm" % -result["margin"]
+        return "ĐẠT, dư %d điểm" % result["margin"] if result["margin"] else "ĐẠT, vừa đủ"
 
-        margin = result["margin"]
-        success = result["success"]
-        override = result["automatic_override"]
-        if override == "success":
-            outcome_text = "thành công tự động"
-        elif override == "failure":
-            outcome_text = "thất bại tự động"
-        elif success and margin == 0:
-            outcome_text = "thành công vừa đủ"
-        elif success:
-            outcome_text = "thành công, vượt %d điểm" % margin
-        else:
-            outcome_text = "thất bại, thiếu %d điểm" % abs(margin)
-
-        stat_names = {
-            "knowledge": "Knowledge",
-            "strength": "Strength",
-            "willpower": "Willpower",
-        }
-        stat_name = stat_names.get(result["stat_type"], result["stat_type"])
-        modifier = result["total_modifier"]
-        bonus_text = "".join(
-            " %+d (%s)" % (bonus["value"], bonus["label"])
-            for bonus in result["clue_bonuses"]
-        )
-        score_text = "%s %d%s %+d (lá bài) = %d / độ khó %d" % (
-            stat_name,
-            result["stat_value"],
-            bonus_text,
-            modifier,
-            result["final_score"],
-            result["difficulty"],
-        )
-        drawn_cards = ", ".join(
-            describe_test_card(card_id) for card_id in result["drawn_cards"]
-        )
-        if override is not None:
-            score_text += " (chênh lệch điểm: %+d; lá bài ghi đè kết quả)" % margin
-        return "Kết quả bài test: %s. %s. Lá đã rút: %s." % (
-            outcome_text,
-            score_text,
-            drawn_cards or "không có",
-        )
+    def describe_test_score(result):
+        text = "%s %d" % (result["stat_type"].title(), result["stat_value"])
+        for bonus in result["clue_bonuses"]:
+            text += " %+d (%s)" % (bonus["value"], bonus["label"])
+        if result["automatic_override"]:
+            return text + ". Lá bài quyết định luôn kết quả."
+        return text + " %+d (lá bài) = %d / độ khó %d" % (result["total_modifier"], result["final_score"], result["difficulty"])
 
     def register_stat_test(test_id, data):
         if not isinstance(test_id, str) or not test_id or test_id in STAT_TEST_REGISTRY:
@@ -324,3 +291,9 @@ init -10 python:
             "game_over": get_hp() <= 0,
             "error": None,
         }
+
+# Shows the cards of a finished test. Call it before anything that gives the result away.
+label show_card_draw(result):
+    if result["valid"]:
+        call screen card_draw(result)
+    return

@@ -4,6 +4,20 @@ screen action_menu():
     use ui_option_window("Actions", Hide("action_menu")):
         $ available_actions = get_location_actions()
 
+        # Free in every location: costs no round and triggers no event.
+        textbutton "Nhìn quanh":
+            xfill True
+            action [
+                Hide("action_menu"),
+                SetVariable("location_intro_page", 0),
+                # The description may still be open; then closing the menu is enough.
+                If(
+                    renpy.get_screen("location_intro_screen") is None,
+                    Function(review_location),
+                ),
+            ]
+        text "Xem lại mô tả nơi này. Miễn phí, không tốn lượt." style "ui_muted_text" size 13
+
         if available_actions:
             vbox:
                 spacing 6
@@ -24,4 +38,4 @@ screen action_menu():
                         if test_requirement["hint"]:
                             text test_requirement["hint"] style "ui_muted_text" size 13
         else:
-            text "No actions available in this location." style "ui_muted_text"
+            text "Ngoài ra không có gì để làm ở đây." style "ui_muted_text"

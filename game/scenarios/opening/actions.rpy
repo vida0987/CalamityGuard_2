@@ -58,6 +58,25 @@ init 0 python:
         "result_text": "Bạn nhận được 2 liều thuốc hồi phục.",
         "repeatable": False,
     })
+    register_action("opening_pickup_acid", {
+        "name": "Lấy chai axit",
+        "type": "pickup",
+        "description": "Hai chai axit còn nguyên. Ném trúng quái gây sát thương lớn.",
+        "target_id": "acid_bottle",
+        "quantity": 2,
+        "before_text": "Giữa đám chai vỡ có hai chai còn nguyên, nút đậy chặt. Chất lỏng bên trong khẽ sánh theo nhịp tay bạn, kể cả khi bạn đã đứng yên.",
+        "result_text": "Bạn nhận được 2 chai axit.",
+        "repeatable": False,
+    })
+    register_action("opening_pickup_bandage", {
+        "name": "Lấy bông băng",
+        "type": "pickup",
+        "description": "Bông băng có thể hồi phục HP.",
+        "target_id": "bandage",
+        "before_text": "Hộp sơ cứu treo sau cửa. Cuộn bông băng bên trong vẫn trắng tinh. Vài vòng ngoài cùng đã bị tháo ra, quấn lại rất vụng, như có người tự băng cho mình bằng một tay.",
+        "result_text": "Bạn nhận được Bông băng.",
+        "repeatable": False,
+    })
     register_action("opening_examine_nurse_body", {
         "name": "Khảo sát thi thể nữ y tá",
         "type": "custom",

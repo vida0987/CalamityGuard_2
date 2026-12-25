@@ -4,6 +4,8 @@ init 0 python:
         ("opening_shadow_student", 5, {
             "name": "Bóng học sinh",
             "description": "Một cái bóng mặc đồng phục, không có mặt.",
+            "sprite": "shadow_student.png",
+            "sprite_view": (270, 405, -6),
             "health": 1,
             "damage": 1,
             "appear_text": "Một cái bóng tách khỏi góc tường. Nó mặc đồng phục như bạn, đứng như bạn, nghiêng đầu cùng lúc với bạn. Chỗ đáng lẽ là khuôn mặt chỉ có một khoảng tối.",
@@ -14,6 +16,8 @@ init 0 python:
         ("opening_chalk_figure", 3, {
             "name": "Hình nhân bụi phấn",
             "description": "Bụi phấn kết lại thành hình người.",
+            "sprite": "chalk_figure.png",
+            "sprite_view": (300, 450, -8),
             "health": 2,
             "damage": 1,
             "appear_text": "Bụi phấn trên sàn cuộn lên, đứng thẳng dậy, có vai, có tay. Mỗi bước đi, nó rơi lả tả từng mảng trắng. Dưới lớp phấn có thứ gì đó màu hồng.",
@@ -24,12 +28,25 @@ init 0 python:
         ("opening_locker_crawler", 4, {
             "name": "Thứ trong tủ",
             "description": "Một thứ có quá nhiều khớp tay.",
+            "sprite": "locker_crawler.png",
+            "sprite_view": (340, 227, -14),
             "health": 3,
             "damage": 1,
             "appear_text": "Một cánh tủ hé mở. Một bàn tay thò ra, rồi một khuỷu tay, rồi thêm một khuỷu tay nữa. Thứ đó bò xuống sàn, xoay từng khớp một, cho tới khi quay về phía bạn.",
             "hit_text": "Nó siết lấy cổ chân bạn và kéo. Đầu bạn đập xuống sàn. Bàn tay nó mềm và ấm.",
             "defeat_text": "Nó co rúm lại, gập từng khớp một rồi rút vào tủ. Cánh tủ khép lại. Bên trong có tiếng khóc rất nhỏ.",
             "push_text": "Bạn lấy ghế chặn nó, rồi đẩy từng chút một qua cửa. Nó đi, chậm rãi, như thể chính nó muốn thế.",
+        }),
+        ("opening_night_rat", 4, {
+            "name": "Chuột Đêm",
+            "description": "Một con chuột to bằng con mèo, mắt đỏ rực.",
+            "sprite": "night_rat.png",
+            "health": 1,
+            "damage": 1,
+            "appear_text": "Có tiếng gặm trong góc tối, đều đặn, như đang đếm. Rồi tiếng gặm ngừng lại. Hai đốm đỏ sáng lên, cách nhau quá xa so với mắt một con chuột. Nó to bằng con mèo, và nó không bỏ chạy.",
+            "hit_text": "Nó lao tới trước khi bạn kịp nhìn. Răng nó cắm vào bắp chân bạn rồi giật ra.",
+            "defeat_text": "Nó đổ xuống, chân còn cào thêm vài nhịp. Hai đốm đỏ tắt đi, từng bên một. Trong miệng nó có một mẩu vải đồng phục.",
+            "push_text": "Bạn dồn nó vào góc rồi hất nó qua cửa. Nó không kêu một tiếng. Móng vuốt gõ lách cách dọc hành lang.",
         }),
     ):
         register_stat_test(monster_id + "_test", {

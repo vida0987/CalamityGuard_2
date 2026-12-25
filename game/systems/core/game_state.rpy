@@ -30,10 +30,4 @@ default permanent_progress = {
     "lore": [],
     "documents": [],
 }
-default test_card_pool = {
-    "modifier_0": 2,
-    "modifier_plus_1": 2,
-    "modifier_minus_1": 2,
-    "auto_success": 1,
-    "auto_failure": 1,
-}
+default test_card_pool = dict(INITIAL_TEST_CARD_POOL)
